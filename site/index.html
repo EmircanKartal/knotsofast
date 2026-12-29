@@ -27,12 +27,16 @@
 </header>
 
 <main id="cover">
-  <div id="first">
-    <h1 data-w="h1">Learn to tie fishing knots</h1>
+  <div id="hello">
+    <h1>Learn to tie fishing knots</h1>
     <p class="intro" data-w="intro"></p>
+    <p class="links"><button type="button" id="toList" data-w="all"></button></p>
+  </div>
+  <section id="pick" aria-labelledby="pickTitle">
+    <h2 id="pickTitle" tabindex="-1" data-w="need"></h2>
     <div id="list"></div>
     <p class="links"><button type="button" class="how" data-w="how" aria-haspopup="dialog"></button><button type="button" id="toStory" data-w="story"></button></p>
-  </div>
+  </section>
   <section id="story" aria-labelledby="storyTitle">
     <h2 id="storyTitle" tabindex="-1" data-w="storyTitle"></h2>
     <div id="storyText"></div>
