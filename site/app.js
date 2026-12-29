@@ -4,7 +4,7 @@ import { ui, needs, tests, turkish } from './words.js';
 import { pullTest, stopPull, storyLine } from './draw.js';
 import { createScene } from './scene.js';
 const $ = s => document.querySelector(s), COVER = '#ffd84d', STORY = '#93d3f2';
-const scene = createScene($('#world')), files = {}, small = matchMedia('(max-aspect-ratio: 1/1)');
+const scene = createScene($('#world')), files = {}, small = { get matches() { return innerWidth <= innerHeight; } }; // upright, the same question as in style.css. Safari's matchMedia can still give the old answer while a phone turns
 const fetchKnot = id => files[id] ??= fetch(`knots/${id}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete files[id]; throw e; });
 
 // The language: English, unless this visitor chose Turkish before.
@@ -55,10 +55,10 @@ function slide() {
 }
 function park(on) { parked = on; const b = $('#motion'); if (on) b.hidden = false; b.classList.toggle('on', !on); b.setAttribute('aria-label', w(on ? 'play' : 'pause')); }
 // The part of the page at the top of the window, and how far into it: a share of the part, or pixels in the story. A phone that is turned stays there.
-// Safari reports a scroll to the top before it reports the turn, so while the window has a new shape, and shortly after, nothing is remembered.
-var spot = [0, 0], turning = 0, wide = innerWidth, tall = small.matches;
+// Safari reports a scroll to the top before it reports the turn, so while the window has a new shape, and until the place is found again, nothing is remembered.
+var spot = [0, 0], turning = 0, turns = 0, wide = innerWidth, tall = small.matches;
 const parts = () => [0, $('#pick').offsetTop, $('#story').offsetTop];
-function remember() { if (innerWidth !== wide || small.matches !== tall || performance.now() < turning) return; const at = scroller().scrollTop, p = parts(), part = p.findLastIndex(v => v <= at + 1); spot = [part, part < 2 ? (at - p[part]) / (p[part + 1] - p[part]) : at - p[2]]; }
+function remember() { if (innerWidth !== wide || small.matches !== tall || turning) return; const at = scroller().scrollTop, p = parts(), part = p.findLastIndex(v => v <= at + 1); spot = [part, part < 2 ? (at - p[part]) / (p[part + 1] - p[part]) : at - p[2]]; }
 function stay() { if (now >= 0) return; const p = parts(), [part, far] = spot; scroller().scrollTop = p[part] + (part < 2 ? far * (p[part + 1] - p[part]) : far); look(); }
 function look() { slide(); if (now >= 0) return; remember(); const y = scroller().scrollTop + view() / 2, z = $('#story').offsetTop <= y ? 2 : $('#pick').offsetTop <= y ? 1 : 0; if (z === 1) bound = false; if (z === zone) return; zone = z; count(); }
 // Keys and taps can choose a row that is still hidden behind the lower edge.
@@ -210,7 +210,8 @@ for (const own of ['wheel', 'touchmove']) cover.addEventListener(own, () => { bo
 $('#motion').onclick = () => park(!parked);
 // A phone's browser hides and shows its bars while the page scrolls. That changes only the height of the window, and must not touch the page.
 const fitAll = () => { scene.resize(); titles(); drawStory(); mark(); boxes(); };
-addEventListener('resize', () => { const bars = small.matches && tall && innerWidth === wide, turned = tall !== small.matches || small.matches; if (!bars && turned) turning = performance.now() + 400; wide = innerWidth; tall = small.matches; if (!bars) { fitAll(); if (turned) { stay(); requestAnimationFrame(stay); setTimeout(stay, 250); } } else if (now >= 0) boxes(); });
+addEventListener('resize', () => { const bars = small.matches && tall && innerWidth === wide, turned = tall !== small.matches || small.matches; const turn = !bars && turned ? turning = ++turns : 0; wide = innerWidth; tall = small.matches; if (!bars) { fitAll(); if (turned) { stay(); requestAnimationFrame(() => { if (turning === turn) stay(); }); setTimeout(() => { if (turning === turn) { stay(); turning = 0; } }, 250); } } else if (now >= 0) boxes(); });
+for (const own of ['touchstart', 'wheel', 'keydown']) addEventListener(own, () => { turning = 0; }, { passive: true, capture: true }); // whoever scrolls already is in charge
 document.fonts.ready.then(boxes); document.addEventListener('visibilitychange', () => { redraw = Math.max(redraw, 0); }); canvas.addEventListener('webglcontextrestored', () => { redraw = 1; });
 addEventListener('hashchange', () => { const i = knots.findIndex(k => '#' + k.id === location.hash); if (i !== now) open(i); });
 
