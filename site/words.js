@@ -3,7 +3,7 @@
 export const ui = {
   en: {
     title: 'knot so fast: fishing knots in 3D', levels: ['', 'Beginner', 'Medium', 'Expert'], range: (a, b) => a === b ? `${a}%` : `${a}–${b}%`,
-    home: 'All knots', h1: 'Learn to tie fishing knots', intro: 'Seven knots in 3D, one step at a time.', all: 'See all seven',
+    home: 'All knots', h1: ['Learn to tie', 'fishing knots'], intro: 'Seven knots in 3D, one step at a time.', all: 'See all seven',
     need: 'What are you tying?', learn: k => `Learn the ${/^(Palomar|FG)$/.test(k) ? k : k[0].toLowerCase() + k.slice(1)}`,
     how: 'How strength is measured', story: 'The story behind it', start: 'Start with the easiest', again: 'Watch again', prev: 'Previous step', next: 'Next step', steps: 'Steps', language: 'Language', close: 'Close',
     tagEnd: 'Tag end', tagMain: 'Main line', tagFold: 'Fold', tagLead: 'Leader',
@@ -21,7 +21,7 @@ export const ui = {
   },
   tr: {
     title: 'knot so fast: 3D balıkçı düğümleri', levels: ['', 'Başlangıç', 'Orta', 'Uzman'], range: (a, b) => a === b ? `%${a}` : `%${a}–${b}`,
-    home: 'Tüm düğümler', h1: 'Balıkçı düğümü atmayı öğren', intro: '3D yedi düğüm, adım adım.', all: 'Yedisini de gör',
+    home: 'Tüm düğümler', h1: ['Balıkçı düğümü', 'atmayı öğren'], intro: '3D yedi düğüm, adım adım.', all: 'Yedisini de gör',
     need: 'Ne bağlayacaksın?', learn: k => k === 'Cerrah ilmeği' ? 'Cerrah ilmeğini öğren' : `${k} düğümünü öğren`,
     how: 'Sağlamlık nasıl ölçülüyor', story: 'Bu site nasıl ortaya çıktı?', start: 'En kolayından başla', again: 'Tekrar izle', prev: 'Önceki adım', next: 'Sonraki adım', steps: 'Adımlar', language: 'Dil', close: 'Kapat',
     tagEnd: 'Serbest uç', tagMain: 'Ana misina', tagFold: 'Kıvrım', tagLead: 'Lider',

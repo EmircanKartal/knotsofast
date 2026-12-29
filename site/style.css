@@ -26,11 +26,13 @@ header #lang button { min-height: 44px; padding: 0 8px; background: none; color:
 #lang button + button::before { content: ''; display: inline-block; width: 1px; height: 12px; margin-inline: -8px 8px; background: var(--ink); opacity: .4; vertical-align: -1px; }
 
 /* All knots */
-#cover { position: fixed; z-index: 2; left: 0; top: 0; bottom: 0; width: min(900px, 60vw); padding: 0 24px 110px var(--side); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(transparent 58px, #000 84px, #000 calc(100% - 128px), transparent calc(100% - 92px)); }
+#cover { position: fixed; z-index: 2; left: 0; top: 0; bottom: 0; --more: calc(min(1020px, 66vw) - min(900px, 60vw)); width: min(1020px, 66vw); padding: 0 calc(24px + var(--more)) 110px var(--side); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(transparent 58px, #000 84px, #000 calc(100% - 128px), transparent calc(100% - 92px)); }
 .cover nav { right: 40%; }
 body:not(.cover) #cover { display: none; }
 #hello, #pick { min-height: calc(100dvh - 110px); padding-top: 84px; display: flex; flex-direction: column; justify-content: center; }
-h1 { font-size: clamp(64px, 8.6vw, 136px); line-height: .9; letter-spacing: -.055em; }
+/* The title is always two lines and as big as fits. --wide is the length of its longest line, in letters' heights (em); only the title may reach into --more. */
+#hello { container-type: inline-size; margin-right: calc(-1 * var(--more)); }
+h1 { --wide: 5.74; --size: clamp(64px, 8.6vw, 136px); font-size: min(var(--size), 100cqi / var(--wide)); line-height: .9; letter-spacing: -.055em; white-space: nowrap; } [lang=tr] h1 { --wide: 6.77; }
 h1 span { display: inline-block; animation: word .9s calc(var(--i) * 80ms + .1s) var(--out) backwards; } @keyframes word { from { opacity: 0; transform: translateY(.5em) rotate(4deg); } }
 .intro { margin: 28px 0 0; font-size: clamp(20px, 1.8vw, 26px); }
 #pick h2 { font-size: clamp(19px, 1.7vw, 24px); font-weight: 600; letter-spacing: -.02em; margin-bottom: 14px; outline: none; }
@@ -129,21 +131,21 @@ dialog[open] { animation: pop .6s var(--out); } dialog::backdrop { background: r
   .strength { margin-top: 12px; gap: 16px; } .dial { width: 124px; } .strength b { font-size: 32px; } .strength span { max-width: none; }
   nav { left: 20px; right: 20px; bottom: 20px; } nav button { flex: none; } body:not(.cover) nav > * { white-space: nowrap; } #again { margin-inline-start: auto; }
   #rail { top: 32dvh; right: 12px; } /* beside the knot, never on the words */
-  .cover #world { mask-image: linear-gradient(#000 calc(var(--edge) - 34px), transparent var(--edge)); transition: --edge .6s var(--out); } /* the knot ends where the words begin */
-  #cover { width: 100%; padding: 0 20px 100px; top: 27vh; mask-image: linear-gradient(transparent, #000 26px calc(100% - 122px), transparent calc(100% - 84px)); } #hello, #pick { min-height: calc(73dvh - 100px); padding-top: 34px; justify-content: flex-start; } #hello { justify-content: flex-end; padding-bottom: 12px; } #story { padding-top: 50px; } #storyText, #story a { margin-inline-start: 56px; } .intro { margin: 18px 0 0; } h1 { font-size: 17vw; } #pick h2 { font-size: 18px; margin-bottom: 4px; } #list b { font-size: min(6.6vw, 40px); height: 44px; } #list { font-size: 16px; } #light { left: -20px; } .links button { font-size: 15px; }
+  .cover #world { mask-image: linear-gradient(rgb(0 0 0 / var(--top, 1)) calc(var(--lift, 0px) + 40px), #000 calc(var(--lift, 0px) + 72px) calc(var(--edge) - 34px), transparent var(--edge)); transition: --edge .6s var(--out); } /* the knot ends where the words begin */
+  #cover { --more: 0px; width: 100%; padding: 0 20px 100px; touch-action: pan-y; mask-image: linear-gradient(transparent 52px, #000 76px calc(100% - 122px), transparent calc(100% - 84px)); } #hello, #pick { min-height: calc(100dvh - 100px); padding-top: 78px; justify-content: flex-start; } #hello { justify-content: flex-end; padding-bottom: 12px; } #story { padding-top: 84px; } #storyText, #story a { margin-inline-start: 56px; } .intro { margin: 18px 0 0; } h1 { --size: 100vw; } #pick h2 { font-size: 18px; margin-bottom: 4px; } #list b { font-size: min(6.6vw, 40px); height: clamp(44px, 6.6dvh, 64px); } #list { font-size: 16px; } #light { left: -20px; } .links button { font-size: 15px; }
   .cover nav { right: 20px; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 640px) { #lesson h2 { font-size: 44px; } #lesson p { margin-top: 12px; font-size: 17px; } .strength { margin-top: 14px; } .dial { width: 130px; } #lesson .proof { font-size: 15px; } }
-@media (min-aspect-ratio: 1/1) and (max-height: 700px) { h1 { font-size: min(8.6vw, 17vh); } #list b { font-size: 26px; height: 42px; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 700px) { h1 { --size: min(8.6vw, 17vh); } #list b { font-size: 26px; height: 42px; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 470px) { /* a phone held sideways */
   header { padding-block: 8px; } nav { bottom: 8px; } nav button { min-height: 46px; } #prev, #next { width: 46px; }
   #cover { mask-image: linear-gradient(transparent 46px, #000 62px calc(100% - 78px), transparent calc(100% - 58px)); padding-bottom: 66px; } #hello, #pick { min-height: calc(100dvh - 66px); padding-top: 60px; } #story { padding-top: 72px; }
-  h1 { font-size: min(8.6vw, 16vh); } .intro { margin-top: 12px; font-size: 18px; } .links { margin-top: 2px; }
+  h1 { --size: min(8.6vw, 16vh); } .intro { margin-top: 12px; font-size: 18px; } .links { margin-top: 2px; }
   #lesson { width: min(500px, 46vw); top: calc(50% - 3px); transform: translateY(-50%); } #lesson h2 { font-size: 30px; } #lesson p { font-size: 16px; margin-top: 8px; max-width: 42ch; line-height: 1.36; } #lesson .level { font-size: 15px; margin-bottom: 6px; } #lesson .aka { display: none; }
   #lesson .strength { margin-top: 10px; gap: 16px; } #lesson .strength p { max-width: none; } .dial { width: 92px; } .strength b { font-size: 28px; } .strength span { margin-top: 2px; max-width: none; } #lesson .how { margin-top: 0; font-size: 15px; } #lesson .proof { font-size: 14px; margin-top: 0; max-width: 52ch; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 385px) { #lesson .proof { display: none; } }
-@media (max-aspect-ratio: 1/1) and (max-height: 720px) { #lesson { bottom: 84px; min-height: 0; } nav { bottom: 14px; } #lesson .aka { display: none; } #lesson h2 { font-size: 30px; } #lesson p { font-size: 16px; line-height: 1.38; margin-top: 6px; } #lesson .level { margin-bottom: 4px; } .dial { width: 88px; } #lesson .strength { margin-top: 8px; } .strength b { font-size: 26px; } .strength span { margin-top: 2px; } #lesson .how { margin-top: 0; } #lesson .proof { font-size: 14px; margin-top: 0; } h1 { font-size: 15vw; } }
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) { #lesson { bottom: 84px; min-height: 0; } nav { bottom: 14px; } #lesson .aka { display: none; } #lesson h2 { font-size: 30px; } #lesson p { font-size: 16px; line-height: 1.38; margin-top: 6px; } #lesson .level { margin-bottom: 4px; } .dial { width: 88px; } #lesson .strength { margin-top: 8px; } .strength b { font-size: 26px; } .strength span { margin-top: 2px; } #lesson .how { margin-top: 0; } #lesson .proof { font-size: 14px; margin-top: 0; } h1 { --size: 15vw; } }
 @media (max-aspect-ratio: 1/1) and (max-height: 600px) { #rail { top: 27dvh; } }
 @media (max-width: 380px) { nav { gap: 7px; } #prev, #next { width: 48px; min-height: 48px; } nav { font-size: 16px; } #count { margin-inline-start: 4px; } #again { padding: 0; } }
 @media (max-width: 640px), (max-height: 470px) {
