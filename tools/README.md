@@ -11,7 +11,7 @@
 Run it with `cd site && python3 -m http.server 4700`, then open http://localhost:4700.
 
 - `node tools/build.mjs <knot>` makes a knot's shape again after a change.
-- `node tools/check.mjs` uses the page like a person would and measures every lesson on six phone sizes. It needs Playwright and the page running on port 4700.
+- `node tools/check.mjs` uses the page like a person would and measures every lesson on six phone sizes. It needs Playwright and starts the site by itself.
 - `node tools/llms.mjs` writes `site/llms.txt`, the lessons as plain text for AI assistants. Run it after a lesson changes.
 - `node tools/pictures.mjs hero` (or `knots`, `steps`) draws the README pictures from the real 3D knots.
 
