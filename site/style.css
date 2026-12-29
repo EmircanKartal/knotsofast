@@ -121,7 +121,8 @@ dialog[open] { animation: pop .6s var(--out); } dialog::backdrop { background: r
 #lesson .level { font-size: 16px; margin-bottom: 8px; }
   .strength { margin-top: 12px; gap: 16px; } .dial { width: 124px; } .strength b { font-size: 32px; } .strength span { max-width: none; }
   nav { left: 20px; bottom: 20px; }
-  #cover { width: 100%; padding: 0 20px 100px; top: 27vh; background: linear-gradient(transparent, var(--ground) 40px); mask-image: linear-gradient(#000 calc(100% - 122px), transparent calc(100% - 84px)); } #hello, #pick { min-height: calc(73dvh - 100px); padding-top: 34px; justify-content: flex-start; } #story { padding-top: 50px; } #storyText, #story a { margin-inline-start: 56px; } .intro { margin: 18px 0 0; } h1 { font-size: 17vw; } #pick h2 { font-size: 18px; margin-bottom: 4px; } #list b { font-size: min(6.6vw, 40px); height: 44px; } #list { font-size: 16px; } #light { left: -20px; } .links button { font-size: 15px; }
+  .cover #world { mask-image: linear-gradient(#000 27vh, transparent calc(27vh + 40px)); } /* the knot ends where the words begin */
+  #cover { width: 100%; padding: 0 20px 100px; top: 27vh; mask-image: linear-gradient(#000 calc(100% - 122px), transparent calc(100% - 84px)); } #hello, #pick { min-height: calc(73dvh - 100px); padding-top: 34px; justify-content: flex-start; } #story { padding-top: 50px; } #storyText, #story a { margin-inline-start: 56px; } .intro { margin: 18px 0 0; } h1 { font-size: 17vw; } #pick h2 { font-size: 18px; margin-bottom: 4px; } #list b { font-size: min(6.6vw, 40px); height: 44px; } #list { font-size: 16px; } #light { left: -20px; } .links button { font-size: 15px; }
   .cover nav { right: 20px; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 640px) { #lesson h2 { font-size: 44px; } #lesson p { margin-top: 12px; font-size: 17px; } .strength { margin-top: 14px; } .dial { width: 130px; } #lesson .proof { font-size: 15px; } }
