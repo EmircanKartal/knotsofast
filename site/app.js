@@ -131,7 +131,7 @@ addEventListener('keydown', e => {
 // One push of the wheel is one step, however long the trackpad keeps gliding.
 let sum = 0, last = 0, rested = 0;
 addEventListener('wheel', e => {
-  const t = performance.now(); if (how.open) return;
+  const t = e.timeStamp; if (how.open) return; // when the push happened, not when a busy computer got to it
   if (now < 0 && cover.contains(e.target)) { last = t; rested = t + 500; return; } // over the words the wheel only scrolls, through the list and down to the story
   if (t - last > 160) sum = 0; last = t; if (t < rested) { if (t > rested - 350) rested = Math.max(rested, t + 120); return; }
   sum += e.deltaY; if (Math.abs(sum) > 40) { (sum > 0 ? forward : backward)(); sum = 0; rested = t + 700; }
