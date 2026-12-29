@@ -11,7 +11,7 @@ export const sources = {
   guide2: ['Fishing knot strength database', 'https://fishingknots.com/knot-strength-database'],
   steps: ['Turns, uses and common mistakes', 'https://fishing.info/techniques/knots/'],
 };
-const wet = (at, view) => ({ title: 'Wet the knot', text: 'Dip it in water or use spit. A dry knot heats up as it tightens, and heat weakens the line.', at, view, wet: true });
+const wet = (at, view) => ({ title: 'Wet the knot', text: 'Dip it in water before you tighten it. A dry knot heats up as it closes, and heat weakens the line.', at, view, wet: true });
 
 export const knots = [
   {

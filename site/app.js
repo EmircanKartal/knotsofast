@@ -32,7 +32,8 @@ let now = -1, step = 0, steps = [], ticket = 0, shown = '';
 const CLOSE = { clinch: [.5, 4.6], palomar: [.6, 4.8], uni: [.6, 4.8], surgeon: [-.4, 6.2, 0, .5], snell: [-1, 5.2], doubleuni: [0, 5], fg: [.2, 5.4] };
 function build(k, m) {
   const view = CLOSE[k.id], done = { at: 2, cut: true, spin: true, view };
-  return [{ ...done, intro: true }, ...k.steps(m), { ...done, end: true }];
+  const list = k.steps(m), dip = list.findIndex(q => q.wet);
+  return [{ ...done, intro: true }, ...list.map((q, n) => ({ ...q, damp: n >= dip })), { ...done, end: true }];
 }
 function ground(c) { if (c === shown) return; const [a, b] = $('#ground').children, top = b.dataset.top ? a : b, old = top === a ? b : a; old.style.zIndex = 0; top.style.cssText = `background:${c};z-index:1`; top.classList.remove('wipe'); void top.offsetWidth; if (shown) top.classList.add('wipe'); a.dataset.top = b.dataset.top = ''; top.dataset.top = '1'; shown = c; document.body.style.setProperty('--ground', c); }
 function boxes() {
@@ -54,7 +55,7 @@ function write(k) {
     : `<h2>${title}</h2><p>${text}</p>`;
   $('#crumb').textContent = q.intro || q.end ? '' : t.name; $('#again').hidden = !!(q.intro || q.end);
 }
-// The step number rolls over like a counter, and the marker beside the dots glides to its new place.
+// The step number rolls over like a counter, and the wheel of dots turns to its new place.
 let counted = 0;
 function count() {
   const el = $('#count'), q = steps[step], after = knots[now + 1], n = steps.length - 2, old = counted; counted = 0;
@@ -68,8 +69,7 @@ function count() {
 function rail() {
   const el = $('#rail'), cover = now < 0; $('#prev').hidden = cover; el.classList.toggle('off', cover); count(); if (cover) { $('#again').hidden = true; return; }
   while (el.children.length - 1 < steps.length) { const dot = document.createElement('i'); dot.style.setProperty('--i', el.children.length - 1); el.append(dot); } while (el.children.length - 1 > steps.length) el.lastChild.remove();
-  el.classList.toggle('up', step < +el.dataset.step); el.dataset.step = step; el.style.setProperty('--s', step); el.style.setProperty('--n', steps.length);
-  [...el.children].slice(1).forEach((dot, i) => dot.classList.toggle('done', i < step));
+  el.style.setProperty('--at', step); el.style.setProperty('--n', steps.length);
 }
 function hash(h) { const want = h ? '#' + h : ''; if (location.hash !== want) try { history.replaceState(null, '', want || location.pathname + location.search); } catch { /* the frame may refuse */ } }
 const forward = () => now < 0 ? open(0) : step < steps.length - 1 ? open(now, step + 1) : open(now + 1 < knots.length ? now + 1 : -1);

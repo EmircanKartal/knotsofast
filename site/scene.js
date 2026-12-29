@@ -1,4 +1,4 @@
-// The 3D layer: the rope, the hook, the water drops and the camera.
+// The 3D layer: the rope, the hook, the water and the camera.
 import * as THREE from 'three';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RAD = .11, SIDES = 14, RINGS = 560, V = THREE.Vector3;
@@ -50,7 +50,9 @@ export function createScene(canvas) {
   hook.add(new THREE.Mesh(new THREE.TorusGeometry(.45, .1, 20, 60), steel), new THREE.Mesh(new THREE.TubeGeometry(bend, 90, .1, 18), steel), barb, spur); hook.traverse(o => { o.castShadow = o.receiveShadow = true; }); world.add(hook);
 
   const ropes = [new Tube(world), new Tube(world)], bits = [new Tube(world), new Tube(world), new Tube(world, .17)], leader = new Tube(world, .17);
-  const drops = Array.from({ length: 18 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 12), new THREE.MeshPhysicalMaterial({ color: '#4fb8ff', roughness: .05, clearcoat: 1, transparent: true, opacity: .9 })); m.visible = false; m.userData = { x: Math.sin(i * 2.4) * 1.1, z: Math.cos(i * 1.7) * .6 + .5, d: i * .075 }; world.add(m); return m; });
+  // Water that rises over the knot: one sheet behind the rope and a thin one in front of it, each with its own waves.
+  const water = [[-2.8, '#58b9f0', .82, 1], [1.9, '#1c8fe3', .3, 5]].map(([z, color, opacity, order], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(70, 40, 220, 1), new THREE.MeshBasicMaterial({ color, opacity, transparent: true, depthWrite: false })); m.position.z = z; m.renderOrder = order; m.visible = false; m.frustumCulled = false; m.userData.shift = i * 1.9; scene.add(m); return m; });
+  const lines = [...ropes, ...bits, leader].map(r => r.mesh.material);
   const C = [BLUE, RED, WHITE, '#ff9d1f', INK].map(c => new THREE.Color(c));
 
   let knot = null, T = 0, cut = 0; // cut: 0 whole, 1 trimmed
@@ -90,12 +92,12 @@ export function createScene(canvas) {
   }
 
   /* Movement */
-  let from = 0, to = 0, t = 1, dur = 1, cutTo = 0, wetAt = -1, time = 0, dirty = true, dragX = 0, dragY = 0, spin = 0, spinTo = 0;
+  let from = 0, to = 0, t = 1, dur = 1, cutTo = 0, wetAt = -9, damp = 0, dampTo = 0, time = 0, dirty = true, dragX = 0, dragY = 0, spin = 0, spinTo = 0;
   const eye = { y: 1, h: 6, x: 0, yaw: 0 }, look = { ...eye }; let box = { x: .5, y: .5, w: 1, h: 1 };
   function go(step, { jump = false, back = false, intro = false } = {}) {
     const target = place(step) ?? T; from = T; to = target; t = 0; dur = jump || calm ? 0 : intro ? .001 : back ? .9 : target === from ? .01 : step.slow || 2.2; if (dur === 0) { T = target; t = 1; }
     cutTo = step.cut ? 1 : 0; if (!cutTo) cut = 0; else if (jump || calm) cut = 1;
-    wetAt = step.wet && !calm ? time : -1; const v = step.view; Object.assign(look, { y: v[0], h: v[1], yaw: v[2] || 0, x: v[3] || 0 }); if (jump) Object.assign(eye, look);
+    wetAt = step.wet && !calm ? time : -9; dampTo = step.damp ? 1 : 0; if (jump || calm) damp = dampTo; const v = step.view; Object.assign(look, { y: v[0], h: v[1], yaw: v[2] || 0, x: v[3] || 0 }); if (jump) Object.assign(eye, look);
     dragX = dragY = 0; spinTo = step.spin ? 1 : 0; dirty = true;
   }
   const at = v => { T = v; from = to = v; t = 1; dirty = true; };
@@ -112,7 +114,10 @@ export function createScene(canvas) {
     // Fit the step into the free part of the window, then move that part to its place.
     const W = innerWidth, H = innerHeight, tall = Math.max(eye.h / box.h, 5.2 * (eye.h / 6.6) / (box.w * W / H)), D = tall / 2 / Math.tan(cam.fov * Math.PI / 360);
     cam.position.set(eye.x * 1, eye.y + Math.sin(pitch) * D, Math.cos(pitch) * D); cam.lookAt(eye.x, eye.y, 0); cam.setViewOffset(W, H, (.5 - box.x) * W, (.5 - box.y) * H, W, H); sun.target.position.y = eye.y; sun.position.y = eye.y + 9;
-    drops.forEach(m => { const u = wetAt < 0 ? 9 : (time - wetAt - .3 - m.userData.d) / .75; m.visible = u > 0 && u < 1; if (m.visible) { const y = eye.y + eye.h * .5 - u * u * eye.h * .55; m.position.set(eye.x + m.userData.x * (1 - u * .4), y, m.userData.z); m.scale.set(1, 1.5 - u * .3, 1).multiplyScalar(u > .85 ? (1 - u) / .15 : 1); } });
+    // Up over the knot, a short rest, and down again. The line comes out darker and glossier, and stays so while it is wet.
+    const w = time - wetAt, soft = u => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, up = soft(w / 1.5) - soft((w - 2.1) / 1.7), under = wetAt >= 0 && w < 3.9;
+    if (!under || w > 1.3) { damp += (dampTo - damp) * (1 - Math.exp(-dt * 4)); } lines.forEach(m => { m.roughness = .38 - .3 * damp; m.color.setScalar(1 - .24 * damp); });
+    water.forEach(m => { m.visible = under; if (!under) return; const near = (D - m.position.z) / D; m.position.y = eye.y + eye.h * (-.62 + 1 * up) * near - 20; m.position.x = eye.x; const p = m.geometry.attributes.position; for (let i = 0; i < 221; i++) { const x = p.getX(i) + m.userData.shift; p.setY(i, 20 + Math.sin(x * 1.1 + time * 2.1) * .09 + Math.sin(x * .47 - time * 1.4) * .13); } p.needsUpdate = true; });
     gl.render(scene, cam);
   }
   const point = new V(), screen = p => { point.set(p[0], p[1], p[2]).applyMatrix4(world.matrixWorld).project(cam); return [(point.x + 1) / 2 * innerWidth, (1 - point.y) / 2 * innerHeight]; };
