@@ -2,7 +2,7 @@
 // The English lessons are in lessons.js. Keep the steps here in the same order.
 export const ui = {
   en: {
-    title: 'KnotSoFast: fishing knots in 3D', levels: ['', 'Beginner', 'Medium', 'Expert'], range: (a, b) => a === b ? `${a}%` : `${a}–${b}%`,
+    title: 'knot so fast: fishing knots in 3D', levels: ['', 'Beginner', 'Medium', 'Expert'], range: (a, b) => a === b ? `${a}%` : `${a}–${b}%`,
     home: 'All knots', h1: 'Learn to tie fishing knots', intro: 'Pick one, or start with the easiest. Go up and down with the arrow keys, by scrolling or by swiping.',
     how: 'How strength is measured', story: 'The story behind it', start: 'Start with the easiest', again: 'Watch again', prev: 'Previous step', next: 'Next step', steps: 'Steps', language: 'Language', close: 'Close',
     tagEnd: 'Tag end', tagMain: 'Main line', tagFold: 'Fold', tagLead: 'Leader',
@@ -15,11 +15,11 @@ export const ui = {
     hooks: 'Hooks and loops', joins: 'Joining two lines',
     fair: 'The two groups were tested differently, so compare knots only within one group. Your own result depends on your line and on how neatly you tie.', also: 'Turns and uses were checked with',
     storyTitle: 'The story behind it',
-    storyText: ['To go fishing, you need someone who really knows how to tie a knot. For us, that is the neighbour’s kid.', 'We used to babysit him. At 10 he started going out with his grandpa, and now he is the fishing expert who teaches us everything.', 'But he isn’t always around. So I built KnotSoFast, just for fun, for the days when we want to fish and he can’t come.'],
+    storyText: ['To go fishing, you need someone who really knows how to tie a knot. For us, that is the neighbour’s kid.', 'We used to babysit him. At 10 he started going out with his grandpa, and now he is the fishing expert who teaches us everything.', 'But he isn’t always around. So I built knot so fast, just for fun, for the days when we want to fish and he can’t come.'],
     code: 'See the code on GitHub',
   },
   tr: {
-    title: 'KnotSoFast: 3D balıkçı düğümleri', levels: ['', 'Başlangıç', 'Orta', 'Uzman'], range: (a, b) => a === b ? `%${a}` : `%${a}–${b}`,
+    title: 'knot so fast: 3D balıkçı düğümleri', levels: ['', 'Başlangıç', 'Orta', 'Uzman'], range: (a, b) => a === b ? `%${a}` : `%${a}–${b}`,
     home: 'Tüm düğümler', h1: 'Balıkçı düğümü atmayı öğren', intro: 'Birini seç ya da en kolayından başla. Ok tuşlarıyla, kaydırarak ya da parmağınla ilerle.',
     how: 'Sağlamlık nasıl ölçülüyor', story: 'Bu site nasıl ortaya çıktı?', start: 'En kolayından başla', again: 'Tekrar izle', prev: 'Önceki adım', next: 'Sonraki adım', steps: 'Adımlar', language: 'Dil', close: 'Kapat',
     tagEnd: 'Serbest uç', tagMain: 'Ana misina', tagFold: 'Kıvrım', tagLead: 'Lider',

@@ -17,7 +17,7 @@ header { position: fixed; z-index: 3; top: 0; left: 0; right: 0; padding: 22px v
 header button { pointer-events: auto; min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--ink); color: #fff; font-weight: 600; font-size: 16px; }
 #crumb { font-weight: 600; }
 .cover #home, body:not(.cover) #brand { display: none; }
-#brand { font-weight: 700; font-size: 22px; letter-spacing: -.04em; }
+#brand svg { display: block; height: 36px; }
 #lang { pointer-events: auto; margin-inline-start: auto; margin-inline-end: -8px; display: flex; align-items: center; }
 header #lang button { min-height: 44px; padding: 0 8px; background: none; color: var(--ink); font-size: 14px; font-weight: 500; opacity: .62; transition: opacity .3s; } header #lang button[aria-pressed="true"] { font-weight: 700; opacity: 1; }
 #lang button + button::before { content: ''; display: inline-block; width: 1px; height: 12px; margin-inline: -8px 8px; background: var(--ink); opacity: .4; vertical-align: -1px; }
@@ -99,7 +99,7 @@ dialog[open] { animation: pop .6s var(--out); } dialog::backdrop { background: r
   /* The words stand on a plain floor, so the hook never runs through them. */
   #lesson::before { content: ''; position: absolute; z-index: -1; inset: -56px -20px -100px; background: linear-gradient(transparent, var(--ground) 52px); animation: none; }
   body { font-size: 17px; }
-  header { padding: 14px 18px; } #crumb { display: none; }
+  header { padding: 14px 18px; } #brand svg { height: min(30px, 7.6vw); } /* stays clear of the rope */ #crumb { display: none; }
   #lesson { left: 20px; right: 20px; top: auto; bottom: 96px; width: auto; transform: none; min-height: 158px; }
   #lesson h2 { font-size: clamp(34px, 9.4vw, 60px); } #lesson p { font-size: 18px; margin-top: 10px; max-width: 44ch; } #lesson .proof { font-size: 15px; margin-top: 8px; max-width: 56ch; line-height: 1.35; } #lesson .how { pointer-events: auto; margin-top: 10px; }
 #lesson .level { font-size: 16px; margin-bottom: 8px; }
