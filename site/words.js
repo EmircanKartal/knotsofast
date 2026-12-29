@@ -3,7 +3,8 @@
 export const ui = {
   en: {
     title: 'knot so fast: fishing knots in 3D', levels: ['', 'Beginner', 'Medium', 'Expert'], range: (a, b) => a === b ? `${a}%` : `${a}–${b}%`,
-    home: 'All knots', h1: 'Learn to tie fishing knots', intro: 'Pick one, or start with the easiest. Go up and down with the arrow keys, by scrolling or by swiping.',
+    home: 'All knots', h1: 'Learn to tie fishing knots', intro: 'Seven knots in 3D, one step at a time.', all: 'See all seven',
+    need: 'What are you tying?', learn: k => `Learn the ${/^(Palomar|FG)$/.test(k) ? k : k[0].toLowerCase() + k.slice(1)}`,
     how: 'How strength is measured', story: 'The story behind it', start: 'Start with the easiest', again: 'Watch again', prev: 'Previous step', next: 'Next step', steps: 'Steps', language: 'Language', close: 'Close',
     tagEnd: 'Tag end', tagMain: 'Main line', tagFold: 'Fold', tagLead: 'Leader',
     kept: 'of line strength kept', guess: 'of line strength, by estimate', gauge: 'Strength gauge', ask: 'How is this measured?',
@@ -20,7 +21,8 @@ export const ui = {
   },
   tr: {
     title: 'knot so fast: 3D balıkçı düğümleri', levels: ['', 'Başlangıç', 'Orta', 'Uzman'], range: (a, b) => a === b ? `%${a}` : `%${a}–${b}`,
-    home: 'Tüm düğümler', h1: 'Balıkçı düğümü atmayı öğren', intro: 'Birini seç ya da en kolayından başla. Ok tuşlarıyla, kaydırarak ya da parmağınla ilerle.',
+    home: 'Tüm düğümler', h1: 'Balıkçı düğümü atmayı öğren', intro: '3D yedi düğüm, adım adım.', all: 'Yedisini de gör',
+    need: 'Ne bağlayacaksın?', learn: k => k === 'Cerrah ilmeği' ? 'Cerrah ilmeğini öğren' : `${k} düğümünü öğren`,
     how: 'Sağlamlık nasıl ölçülüyor', story: 'Bu site nasıl ortaya çıktı?', start: 'En kolayından başla', again: 'Tekrar izle', prev: 'Önceki adım', next: 'Sonraki adım', steps: 'Adımlar', language: 'Dil', close: 'Kapat',
     tagEnd: 'Serbest uç', tagMain: 'Ana misina', tagFold: 'Kıvrım', tagLead: 'Lider',
     kept: 'misina gücü korunuyor', guess: 'misina gücü korunuyor (tahmini)', gauge: 'Sağlamlık göstergesi', ask: 'Bu nasıl ölçülüyor?',
@@ -35,6 +37,18 @@ export const ui = {
     storyText: ['Balığa çıkmak için düğüm atmayı gerçekten bilen biri gerekir. Bizim için o kişi bir komşu çocuğuydu.', 'Küçükken ona biz bakardık. 10 yaşında dedesiyle balığa çıkmaya başladı ve şimdi balıkçılıkta uzman oldu. Her şeyi bize o öğretiyor.', 'Ama her zaman yanımızda olamıyor. knot so fast projesine de bu yüzden başladım: o uygun olamadığında da balığa gidebilelim diye.'],
     code: 'Kodu GitHub’da gör',
   },
+};
+
+// The list on the welcome screen: [what you want to tie, what else the knot is called]. The other names were checked on
+// Wikipedia, knots3d.com and animatedknots.com. Palomar and snell have no other common name, so they get a short description.
+export const needs = {
+  clinch: { en: ['A hook, for the first time', 'Also called the fisherman’s knot or salmon knot'], tr: ['İğne, ilk defa', 'Diğer adları: Fisherman’s knot, Salmon knot'] },
+  palomar: { en: ['A hook on braid', 'A simple overhand knot, tied with the line doubled'], tr: ['İp misinaya iğne', 'Misinayı ikiye katlayıp attığın basit bir düğüm'] },
+  uni: { en: ['Anything with a ring', 'Also called the Grinner knot or Duncan loop'], tr: ['Halkası olan bir şey', 'Diğer adları: Grinner knot, Duncan loop'] },
+  surgeon: { en: ['A loop at the end', 'Also called the double loop or double overhand loop'], tr: ['Misina ucuna ilmek', 'Diğer adları: Double loop, Double overhand loop'] },
+  snell: { en: ['A hook for bait', 'The knot on hooks that are sold already tied'], tr: ['Yemli av için iğne', 'Hazır bağlı satılan iğnelerdeki düğüm'] },
+  doubleuni: { en: ['Two lines together', 'Also called uni to uni or the double Grinner knot'], tr: ['İki misinayı birbirine', 'Diğer adları: Uni to uni, Double Grinner knot'] },
+  fg: { en: ['Thin braid to a thick leader', 'Also called the Sebile knot or GT knot'], tr: ['İnce ip misinayı kalın lidere', 'Diğer adları: Sebile knot, GT knot'] },
 };
 
 // Where each strength number comes from: [note, sources].
