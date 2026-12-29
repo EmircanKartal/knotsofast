@@ -74,15 +74,23 @@ async function openStep(i, s = 0, { jump = false } = {}) {
   if (id !== ticket) return; const same = now === i && steps.length;
   if (!same) { if (loaded !== k.id) { scene.load(k, raw); loaded = k.id; } const home = cover && now >= 0; steps = build(k, raw.marks); steps.forEach((q, n) => { if (q.at === undefined && q.frame === undefined || q.at === null) { let p = n - 1; q.at = scene.place(steps[p]); } }); now = i; document.body.classList.toggle('cover', cover); if (home) { $('#cover').scrollTop = $('#pick').offsetTop; look(); } ground(cover ? tint() : k.ground); }
   const back = same && s < step; step = Math.max(0, Math.min(s < 0 ? steps.length + s : s, steps.length - 1));
-  document.body.classList.toggle('cover', cover); if (cover) { drawStory(); mark(); } $('#lesson').hidden = cover; const hid = away; boxes(); if (hid && !cover && !calm.matches) $('#world').animate([{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+  document.body.classList.toggle('cover', cover); if (cover) { titles(); drawStory(); mark(); } $('#lesson').hidden = cover; const hid = away; boxes(); if (hid && !cover && !calm.matches) $('#world').animate([{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16, 1, .3, 1)' });
   scene.go(steps[step], { jump: jump || !same, back }); if (!cover) { write(k); boxes(); } rail(); hash(cover ? '' : k.id); (cover ? knots : knots.slice(i + 1, i + 2)).forEach(k => fetchKnot(k.id).catch(() => {}));
 }
+// No title ever takes a third line. A title that would gets smaller: in Turkish a little, if that brings it onto one line, and otherwise only as much as two lines need.
+function fit(h) {
+  if (!h?.offsetHeight) return; h.style.cssText = ''; const size = parseFloat(getComputedStyle(h).fontSize), left = h.getBoundingClientRect().left, room = small.matches ? h.clientWidth : Math.max(h.clientWidth, innerWidth * .47 - left);
+  let now = size; const fits = () => h.offsetHeight < now * 2.5 && h.scrollWidth <= h.clientWidth + 1; if (fits()) return;
+  h.style.cssText = 'white-space:nowrap;width:max-content'; const one = Math.floor(size * (room - 1) / h.offsetWidth * 10) / 10; if (lang === 'tr' && one >= size * .75) { h.style.fontSize = `${one}px`; return; }
+  h.style.cssText = `width:${room}px`; while (!fits() && now > 16) h.style.fontSize = `${now -= 1}px`;
+}
+const titles = () => { fit($('#lesson h2')); fit($('#storyTitle')); }; addEventListener('resize', titles); document.fonts.ready.then(titles);
 function write(k) {
   const q = steps[step], box = $('#lesson'), t = say(k), [title, text] = lang === 'tr' ? t.steps[step - 1] ?? [] : [q.title, q.text];
   box.innerHTML = q.intro ? `${level(k.level)}<h2>${t.name}</h2><p>${t.use}</p><p class="aka">${needs[k.id][lang][1]}</p>${dial(k)}`
     : q.end ? `<h2>${w('done', t.name)}</h2><p>${w('compare')}</p>${dial(k)}<p class="proof">${t.proof}</p>`
     : `<h2>${title}</h2><p>${text}</p>`;
-  $('#crumb').textContent = q.intro || q.end ? '' : t.name; $('#again').hidden = !!(q.intro || q.end);
+  titles(); $('#crumb').textContent = q.intro || q.end ? '' : t.name; $('#again').hidden = !!(q.intro || q.end);
 }
 // The step number rolls over like a counter, and the wheel of dots turns to its new place.
 var counted = 0;
