@@ -83,7 +83,7 @@ async function openStep(i, s = 0, { jump = false } = {}) {
 function fit(h) {
   if (!h?.offsetHeight) return; h.style.cssText = ''; const size = parseFloat(getComputedStyle(h).fontSize), left = h.getBoundingClientRect().left, room = small.matches ? h.clientWidth : Math.max(h.clientWidth, innerWidth * .47 - left);
   let now = size; const fits = () => h.offsetHeight < now * 2.5 && h.scrollWidth <= h.clientWidth + 1, two = fits(); if (two && !(lang === 'tr' && small.matches && h.offsetHeight > size * 1.5)) return;
-  h.style.cssText = 'white-space:nowrap;width:max-content'; const one = Math.floor(size * (room - 1) / h.offsetWidth * 10) / 10; if (lang === 'tr' && one >= size * (two ? .86 : .75)) { h.style.fontSize = `${one}px`; return; }
+  h.style.cssText = 'white-space:nowrap;width:max-content'; const one = Math.floor(size * (room - 1) / h.offsetWidth * 10) / 10; if (lang === 'tr' && one >= size * (two ? .86 : .75)) { let s = one; do h.style.fontSize = `${s}px`; while (h.offsetWidth > room - 1 && (s -= .5) > 16); return; } // measured again, because some systems round the letters
   h.style.cssText = ''; if (two) return; h.style.cssText = `width:${room}px`; while (!fits() && now > 16) h.style.fontSize = `${now -= 1}px`;
 }
 const titles = () => { fit($('#lesson h2')); fit($('#storyTitle')); }; addEventListener('resize', titles); document.fonts.ready.then(titles);
