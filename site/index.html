@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KnotSoFast: fishing knots in 3D</title>
+<meta name="description" content="Learn to tie seven fishing knots in 3D, one step at a time. Every knot shows its level and how strong it is. In English and Turkish.">
+<meta property="og:title" content="KnotSoFast: fishing knots in 3D">
+<meta property="og:description" content="Learn to tie seven fishing knots, one step at a time.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://knotsofast.emircankartal.com/">
+<meta property="og:image" content="https://knotsofast.emircankartal.com/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body class="cover">
+<div id="ground" aria-hidden="true"><i></i><i></i></div>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="tags" aria-hidden="true"><span class="end" data-w="tagEnd"></span><span class="main" data-w="tagMain"></span><span class="fold" data-w="tagFold"></span><span class="lead" data-w="tagLead"></span></div>
+
+<header>
+  <p id="brand">KnotSoFast</p><button id="home" type="button" data-w="home">All knots</button><p id="crumb"></p>
+  <div id="lang" role="group" data-a="language" aria-label="Language"><button type="button" data-lang="tr" lang="tr" aria-label="Türkçe">TR</button><button type="button" data-lang="en" lang="en" aria-label="English">ENG</button></div>
+</header>
+
+<main id="cover">
+  <div id="first">
+    <h1 data-w="h1">Learn to tie fishing knots</h1>
+    <p class="intro" data-w="intro"></p>
+    <div id="list"></div>
+    <p class="links"><button type="button" class="how" data-w="how" aria-haspopup="dialog"></button><button type="button" id="toStory" data-w="story"></button></p>
+  </div>
+  <section id="story" aria-labelledby="storyTitle">
+    <h2 id="storyTitle" tabindex="-1" data-w="storyTitle"></h2>
+    <div id="storyText"></div>
+    <a href="https://github.com/EmircanKartal/knotsofast" target="_blank" rel="noopener" data-w="code"></a>
+  </section>
+</main>
+
+<main id="lesson" aria-live="polite" hidden></main>
+
+<nav data-a="steps" aria-label="Steps">
+  <button id="prev" type="button" data-a="prev" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+  <button id="next" type="button" data-a="next" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button>
+  <p id="count"></p>
+  <button id="again" type="button" data-w="again">Watch again</button>
+</nav>
+<div id="rail" class="off" aria-hidden="true"><b></b></div>
+
+<dialog id="how" aria-labelledby="howTitle">
+  <div class="sheet">
+    <div class="top"><button type="button" id="close" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <h2 id="howTitle" data-w="howTitle"></h2>
+    <p data-w="howText"></p>
+    <div class="pull"><span data-w="alone"></span><i style="--w:1"></i><b id="kg10"></b><span data-w="knotted"></span><i class="tied" style="--w:.8"></i><b id="kg8"></b><p><strong data-w="result"></strong> <span data-w="example"></span></p></div>
+    <div id="tests"></div>
+    <p class="fair" data-w="fair"></p>
+    <p class="fair"><span data-w="also"></span> <a id="also" target="_blank" rel="noopener">fishing.info</a></p>
+  </div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
