@@ -1,7 +1,7 @@
 @font-face { font-family: Geist; src: url(assets/geist.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: Geist; src: url(assets/geist-ext.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+100-130, U+132-151, U+154-17F, U+20BA; } /* ğ, ş, İ */
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-:root { --ink: #101010; --soft: rgb(16 16 16 / .74); --line: rgb(16 16 16 / .16); --blue: #2a3fe5; --red: #e8321c; --out: cubic-bezier(.16, 1, .3, 1); --side: clamp(20px, 5vw, 84px); }
+:root { --ink: #101010; --soft: rgb(16 16 16 / .74); --line: rgb(16 16 16 / .16); --white: #fff; --blue: #2a3fe5; --red: #e8321c; --out: cubic-bezier(.16, 1, .3, 1); --side: clamp(20px, 5vw, 84px); }
 * { box-sizing: border-box; margin: 0; min-width: 0; }
 html, body { height: 100%; overflow: clip; overscroll-behavior: none; }
 @property --edge { syntax: '<length>'; inherits: true; initial-value: 300px; }
@@ -20,16 +20,17 @@ header { position: fixed; z-index: 3; top: 0; left: 0; right: 0; padding: 22px v
 header button { pointer-events: auto; min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--ink); color: #fff; font-weight: 600; font-size: 16px; }
 #crumb { font-weight: 600; }
 .cover #home, body:not(.cover) #brand { display: none; }
-#brand svg { display: block; height: 36px; }
+/* The loop's two colours follow the ground: ropes() in app.js sets them. */
+#brand svg { display: block; height: 58px; margin-block: -10px; } #brand path { transition: stroke .5s; } #brand .from { stroke: var(--from, var(--blue)); } #brand .to { stroke: var(--onto, var(--red)); }
 #lang { pointer-events: auto; margin-inline-start: auto; margin-inline-end: -8px; display: flex; align-items: center; }
 header #lang button { min-height: 44px; padding: 0 8px; background: none; color: var(--ink); font-size: 14px; font-weight: 500; opacity: .62; transition: opacity .3s; } header #lang button[aria-pressed="true"] { font-weight: 700; opacity: 1; }
 #lang button + button::before { content: ''; display: inline-block; width: 1px; height: 12px; margin-inline: -8px 8px; background: var(--ink); opacity: .4; vertical-align: -1px; }
 
 /* All knots */
-#cover { position: fixed; z-index: 2; left: 0; top: 0; bottom: 0; --more: calc(min(1020px, 66vw) - min(900px, 60vw)); width: min(1020px, 66vw); padding: 0 calc(24px + var(--more)) 110px var(--side); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(transparent 58px, #000 84px, #000 calc(100% - 128px), transparent calc(100% - 92px)); }
+#cover { position: fixed; z-index: 2; left: 0; top: 0; bottom: 0; --more: calc(min(1020px, 66vw) - min(900px, 60vw)); width: min(1020px, 66vw); padding: 0 calc(24px + var(--more)) 110px var(--side); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(transparent 72px, #000 96px, #000 calc(100% - 128px), transparent calc(100% - 92px)); }
 .cover nav { right: 40%; }
 body:not(.cover) #cover { display: none; }
-#hello, #pick { min-height: calc(100dvh - 110px); padding-top: 84px; display: flex; flex-direction: column; justify-content: center; }
+#hello, #pick { min-height: calc(100dvh - 110px); padding-top: 98px; display: flex; flex-direction: column; justify-content: center; }
 /* The title is always two lines and as big as fits. --wide is the length of its longest line, in letters' heights (em); only the title may reach into --more. */
 #hello { container-type: inline-size; margin-right: calc(-1 * var(--more)); }
 h1 { --wide: 5.74; --size: clamp(64px, 8.6vw, 136px); font-size: min(var(--size), 100cqi / var(--wide)); line-height: .9; letter-spacing: -.055em; white-space: nowrap; } [lang=tr] h1 { --wide: 6.77; }
@@ -124,7 +125,7 @@ dialog[open] { animation: pop .6s var(--out); } dialog::backdrop { background: r
   /* The words stand on a plain floor, so the hook never runs through them. */
   #lesson::before { content: ''; position: absolute; z-index: -1; inset: -56px -20px -100px; background: linear-gradient(transparent, var(--ground) 52px); animation: none; }
   body { font-size: 17px; }
-  header { padding: 14px 18px; } #brand svg { height: min(30px, 7.6vw); } /* stays clear of the rope */ #crumb { display: none; }
+  header { padding: 14px 18px; } #brand svg { height: 50px; margin-block: -5px; } #crumb { display: none; }
   #lesson { left: 20px; right: 20px; top: auto; bottom: 96px; width: auto; transform: none; min-height: 158px; }
   #lesson h2 { font-size: clamp(34px, 9.4vw, 60px); } #lesson p { font-size: 18px; margin-top: 10px; max-width: 44ch; } #lesson .proof { font-size: 15px; margin-top: 8px; max-width: 56ch; line-height: 1.35; } #lesson .how { pointer-events: auto; margin-top: 10px; }
 #lesson .level { font-size: 16px; margin-bottom: 8px; }
@@ -132,14 +133,14 @@ dialog[open] { animation: pop .6s var(--out); } dialog::backdrop { background: r
   nav { left: 20px; right: 20px; bottom: 20px; } nav button { flex: none; } body:not(.cover) nav > * { white-space: nowrap; } #again { margin-inline-start: auto; }
   #rail { top: 32dvh; right: 12px; } /* beside the knot, never on the words */
   .cover #world { mask-image: linear-gradient(rgb(0 0 0 / var(--top, 1)) calc(var(--lift, 0px) + 40px), #000 calc(var(--lift, 0px) + 72px) calc(var(--edge) - 34px), transparent var(--edge)); transition: --edge .6s var(--out); } /* the knot ends where the words begin */
-  #cover { --more: 0px; width: 100%; padding: 0 20px 100px; touch-action: pan-y; mask-image: linear-gradient(transparent 52px, #000 76px calc(100% - 122px), transparent calc(100% - 84px)); } #hello, #pick { min-height: calc(100dvh - 100px); padding-top: 78px; justify-content: flex-start; } #hello { justify-content: flex-end; padding-bottom: 12px; } #story { padding-top: 84px; } #storyText, #story a { margin-inline-start: 56px; } .intro { margin: 18px 0 0; } h1 { --size: 100vw; } #pick h2 { font-size: 18px; margin-bottom: 4px; } #list b { font-size: min(6.6vw, 40px); height: clamp(44px, 6.6dvh, 64px); } #list { font-size: 16px; } #light { left: -20px; } .links button { font-size: 15px; }
+  #cover { --more: 0px; width: 100%; padding: 0 20px 100px; touch-action: pan-y; mask-image: linear-gradient(transparent 62px, #000 80px calc(100% - 122px), transparent calc(100% - 84px)); } #hello, #pick { min-height: calc(100dvh - 100px); padding-top: 78px; justify-content: flex-start; } #hello { justify-content: flex-end; padding-bottom: 12px; } #story { padding-top: 84px; } #storyText, #story a { margin-inline-start: 56px; } .intro { margin: 18px 0 0; } h1 { --size: 100vw; } #pick h2 { font-size: 18px; margin-bottom: 4px; } #list b { font-size: min(6.6vw, 40px); height: clamp(44px, 6.6dvh, 64px); } #list { font-size: 16px; } #light { left: -20px; } .links button { font-size: 15px; }
   .cover nav { right: 20px; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 640px) { #lesson h2 { font-size: 44px; } #lesson p { margin-top: 12px; font-size: 17px; } .strength { margin-top: 14px; } .dial { width: 130px; } #lesson .proof { font-size: 15px; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 700px) { h1 { --size: min(8.6vw, 17vh); } #list b { font-size: 26px; height: 42px; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 470px) { /* a phone held sideways */
-  header { padding-block: 8px; } nav { bottom: 8px; } nav button { min-height: 46px; } #prev, #next { width: 46px; }
-  #cover { mask-image: linear-gradient(transparent 46px, #000 62px calc(100% - 78px), transparent calc(100% - 58px)); padding-bottom: 66px; } #hello, #pick { min-height: calc(100dvh - 66px); padding-top: 60px; } #story { padding-top: 72px; }
+  header { padding-block: 8px; } #brand svg { height: 42px; margin-block: 0; } nav { bottom: 8px; } nav button { min-height: 46px; } #prev, #next { width: 46px; }
+  #cover { mask-image: linear-gradient(transparent 52px, #000 66px calc(100% - 78px), transparent calc(100% - 58px)); padding-bottom: 66px; } #hello, #pick { min-height: calc(100dvh - 66px); padding-top: 66px; } #story { padding-top: 72px; }
   h1 { --size: min(8.6vw, 16vh); } .intro { margin-top: 12px; font-size: 18px; } .links { margin-top: 2px; }
   #lesson { width: min(500px, 46vw); top: calc(50% - 3px); transform: translateY(-50%); } #lesson h2 { font-size: 30px; } #lesson p { font-size: 16px; margin-top: 8px; max-width: 42ch; line-height: 1.36; } #lesson .level { font-size: 15px; margin-bottom: 6px; } #lesson .aka { display: none; }
   #lesson .strength { margin-top: 10px; gap: 16px; } #lesson .strength p { max-width: none; } .dial { width: 92px; } .strength b { font-size: 28px; } .strength span { margin-top: 2px; max-width: none; } #lesson .how { margin-top: 0; font-size: 15px; } #lesson .proof { font-size: 14px; margin-top: 0; max-width: 52ch; }

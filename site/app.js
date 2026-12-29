@@ -60,7 +60,9 @@ function build(k, m) {
   const list = k.steps(m), dip = list.findIndex(q => q.wet);
   return [{ ...done, intro: true }, ...list.map((q, n) => ({ ...q, damp: n >= dip })), { ...done, end: true }];
 }
-function ground(c) { if (c === shown) return; const [a, b] = $('#ground').children, top = b.dataset.top ? a : b, old = top === a ? b : a; old.style.zIndex = 0; top.style.cssText = `background:${c};z-index:1`; top.classList.remove('wipe'); void top.offsetWidth; if (shown) top.classList.add('wipe'); a.dataset.top = b.dataset.top = ''; top.dataset.top = '1'; shown = c; document.body.style.setProperty('--ground', c); $('meta[name=theme-color]').content = c; }
+// The logo's loop is blue and red on yellow, and white and blue on every other colour, where red would fade.
+function ropes(c) { const s = $('#brand').style, [from, onto] = c === COVER ? ['--blue', '--red'] : ['--white', '--blue']; s.setProperty('--from', `var(${from})`); s.setProperty('--onto', `var(${onto})`); }
+function ground(c) { if (c === shown) return; const [a, b] = $('#ground').children, top = b.dataset.top ? a : b, old = top === a ? b : a; old.style.zIndex = 0; top.style.cssText = `background:${c};z-index:1`; top.classList.remove('wipe'); void top.offsetWidth; if (shown) top.classList.add('wipe'); a.dataset.top = b.dataset.top = ''; top.dataset.top = '1'; shown = c; document.body.style.setProperty('--ground', c); ropes(c); $('meta[name=theme-color]').content = c; }
 function boxes() {
   const cover = now < 0; if (small.matches) { // on a phone the knot gets all the room above the words
     const H = innerHeight, hello = $('h1').getBoundingClientRect().top + $('#cover').scrollTop - 14, end = cover ? hello : $('#lesson').offsetTop + 6, top = 40; edge = end; document.body.style.setProperty('--edge', `${Math.round(end)}px`); slide();
