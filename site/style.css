@@ -117,9 +117,9 @@ dialog[open] { animation: pop .6s var(--out); } dialog::backdrop { background: r
 #tests li { display: grid; grid-template-columns: 150px 130px 92px 1fr; gap: 4px 16px; padding: 15px 0; border-top: 1px solid var(--line); font-size: 16px; position: relative; isolation: isolate; } #tests .bar { display: block; margin-top: 7px; } #tests li strong { text-align: end; white-space: nowrap; }
 #tests em { display: none; }
 /* The knot you came from: a solid card in the colour of the page. */
-#tests li.here { border-color: transparent; padding-block: 24px; margin-block: 6px; } #tests li.here + li { border-color: transparent; }
+#tests li.here { border-color: transparent; padding-block: 24px; margin-block: 16px 6px; } #tests li.here:last-child { margin-bottom: 20px; } #tests li.here + li { border-color: transparent; }
 #tests li.here::before { content: ''; position: absolute; z-index: -1; inset: 0 -24px; border-radius: 20px; background: var(--tone); }
-#tests .here b { font-size: 21px; letter-spacing: -.02em; line-height: 1.2; } #tests .here strong { font-size: 21px; line-height: 1.2; } #tests .here em { display: table; margin-top: 8px; padding: 3px 11px; border-radius: 14px; background: var(--ink); color: #fff; font: 600 14px/1.4 Geist, system-ui, sans-serif; letter-spacing: 0; }
+#tests .here b { font-size: 21px; letter-spacing: -.02em; line-height: 1.2; } #tests .here strong { font-size: 21px; line-height: 1.2; } #tests .here em { display: block; position: absolute; right: -6px; top: -14px; padding: 3px 12px; border-radius: 14px; box-shadow: 0 0 0 3px #fff; background: var(--ink); color: #fff; font: 600 14px/1.4 Geist, system-ui, sans-serif; letter-spacing: 0; }
 #tests strong { font-variant-numeric: tabular-nums; } #tests p span { display: flex; flex-wrap: wrap; gap: 0 18px; } dialog a { color: var(--blue); text-underline-offset: 3px; display: inline-block; padding: 3px 0; } #tests .here a { color: var(--ink); }
 .sheet .fair { font-size: 16px; color: var(--soft); }
 
