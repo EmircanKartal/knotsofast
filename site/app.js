@@ -156,6 +156,6 @@ function names() {
 let prev = performance.now();
 function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - prev) / 1000); prev = t; scene.frame(dt); names(); }
 requestAnimationFrame(loop);
-window.guide = { open, scene, get state() { return { now, step, n: steps.length }; } };
+window.guide = { open, scene, get state() { return { now, step, n: steps.length, zone }; } };
 speak(lang);
 open(knots.findIndex(k => '#' + k.id === location.hash), 0, { jump: true });
