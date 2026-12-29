@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/EmircanKartal/knotsofast/security/advisories/new
+    about: Only the owner can read it

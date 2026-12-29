@@ -13,7 +13,7 @@ export const ui = {
     failed: 'This knot did not load', retry: 'Check your connection and press down to try again.',
     howTitle: 'How the strength is measured', howText: 'A machine pulls the line until it breaks, first without a knot and then with one. The gauge shows how much of the strength is left.',
     alone: 'Line alone', knotted: 'With a knot', kg: n => `${n} kg`, result: '80%', resultText: 'of the strength is left: 8 kg out of 10 kg. This is an example with round numbers.',
-    hooks: 'Hooks and loops', joins: 'Joining two lines',
+    here: 'This knot', hooks: 'Hooks and loops', joins: 'Joining two lines',
     fair: 'The two groups were tested differently, so compare knots only within one group. Your own result depends on your line and on how neatly you tie.', also: 'Turns and uses were checked with',
     storyTitle: 'The story behind it',
     storyText: ['To go fishing, you need someone who really knows how to tie a knot. For us, that is the neighbour’s kid.', 'We used to babysit him. At 10 he started going out with his grandpa, and now he is the fishing expert who teaches us everything.', 'But he isn’t always around. So I built knot so fast, just for fun, for the days when we want to fish and he can’t come.'],
@@ -26,15 +26,15 @@ export const ui = {
     how: 'Sağlamlık nasıl ölçülüyor', story: 'Bu site nasıl ortaya çıktı?', start: 'En kolayından başla', again: 'Tekrar izle', prev: 'Önceki adım', next: 'Sonraki adım', steps: 'Adımlar', language: 'Dil', close: 'Kapat',
     tagEnd: 'Serbest uç', tagMain: 'Ana misina', tagFold: 'Kıvrım', tagLead: 'Lider',
     kept: 'misina gücü korunuyor', guess: 'misina gücü korunuyor (tahmini)', gauge: 'Sağlamlık göstergesi', ask: 'Bu nasıl ölçülüyor?',
-    count: n => `${n} adım`, step: (i, n) => `Adım ${i} / ${n}`, nextKnot: k => `Sıradaki: ${k}`, last: 'Bu sonuncusuydu',
+    count: n => `${n} adım`, step: (i, n) => `Adım ${i} / ${n}`, nextKnot: k => `Sıradaki ${k}`, last: 'Bu sonuncusuydu',
     done: k => `${k} hazır`, compare: 'Kendi düğümünü bununla karşılaştır, sonra sıkıca çekip dene.',
     failed: 'Bu düğüm yüklenemedi', retry: 'Bağlantını kontrol et ve yeniden denemek için aşağı tuşuna bas.',
-    howTitle: 'Sağlamlık nasıl ölçülüyor', howText: 'Bir makine misinayı kopana kadar çeker: önce düğümsüz, sonra düğümlü. Gösterge, gücün ne kadarının kaldığını gösterir.',
-    alone: 'Düğümsüz', knotted: 'Düğümlü', kg: n => `${n} kg`, result: '%80', resultText: 'Gücün bu kadarı kaldı: 10 kilonun 8’i. Bu, yuvarlak sayılarla bir örnek.',
-    hooks: 'İğne ve ilmek düğümleri', joins: 'İki misinayı birleştirenler',
-    fair: 'İki grup farklı şekilde test edildi, bu yüzden düğümleri yalnızca kendi grubu içinde karşılaştır. Senin sonucun misinana ve düğümü ne kadar düzgün attığına bağlı.', also: 'Sarım sayıları ve kullanım yerleri şuradan kontrol edildi:',
+    howTitle: 'Sağlamlık nasıl ölçülüyor', howText: 'Bir makine misinayı önce düğümsüz, sonra düğümlü olarak kopana kadar çeker. Gösterge, gücün ne kadarının kaldığını gösterir.',
+    alone: 'Düğümsüz', knotted: 'Düğümlü', kg: n => `${n} kg`, result: '%80', resultText: 'Gücün bu kadarı kaldı, yani 10 kilonun 8’i. Bu, yuvarlak sayılarla bir örnek.',
+    here: 'Bu düğüm', hooks: 'İğne ve ilmek düğümleri', joins: 'İki misinayı birleştirenler',
+    fair: 'İki grup farklı şekilde test edildi, bu yüzden düğümleri yalnızca kendi grubu içinde karşılaştır. Senin sonucun misinana ve düğümü ne kadar düzgün attığına bağlı.', also: 'Sarım sayılarını ve kullanım yerlerini kontrol ettiğimiz kaynak',
     storyTitle: 'Bu site nasıl ortaya çıktı?',
-    storyText: ['Balığa çıkmak için düğüm atmayı gerçekten bilen biri gerekir. Bizim için o kişi bir komşu çocuğuydu.', 'Küçükken ona biz bakardık. 10 yaşında dedesiyle balığa çıkmaya başladı ve şimdi balıkçılıkta uzman oldu. Her şeyi bize o öğretiyor.', 'Ama her zaman yanımızda olamıyor. knot so fast projesine de bu yüzden başladım: o uygun olamadığında da balığa gidebilelim diye.'],
+    storyText: ['Balığa çıkmak için düğüm atmayı gerçekten bilen biri gerekir. Bizim için o kişi bir komşu çocuğuydu.', 'Küçükken ona biz bakardık. 10 yaşında dedesiyle balığa çıkmaya başladı ve şimdi balıkçılıkta uzman oldu. Her şeyi bize o öğretiyor.', 'Ama her zaman yanımızda olamıyor. Ben de sırf eğlencesine knot so fast’i yaptım. Canımız balığa gitmek istediğinde o gelemese bile düğümü kendimiz atalım diye.'],
     code: 'Kodu GitHub’da gör',
   },
 };
@@ -42,13 +42,13 @@ export const ui = {
 // The list on the welcome screen: [what you want to tie, what else the knot is called]. The other names were checked on
 // Wikipedia, knots3d.com and animatedknots.com. Palomar and snell have no other common name, so they get a short description.
 export const needs = {
-  clinch: { en: ['A hook, for the first time', 'Also called the fisherman’s knot or salmon knot'], tr: ['İğne, ilk defa', 'Diğer adları: Fisherman’s knot, Salmon knot'] },
+  clinch: { en: ['A hook, for the first time', 'Also called the fisherman’s knot or salmon knot'], tr: ['İğne, ilk defa', 'Diğer adları Fisherman’s knot ve Salmon knot'] },
   palomar: { en: ['A hook on braid', 'A simple overhand knot, tied with the line doubled'], tr: ['İp misinaya iğne', 'Misinayı ikiye katlayıp attığın basit bir düğüm'] },
-  uni: { en: ['Anything with a ring', 'Also called the Grinner knot or Duncan loop'], tr: ['Halkası olan bir şey', 'Diğer adları: Grinner knot, Duncan loop'] },
-  surgeon: { en: ['A loop at the end', 'Also called the double loop or double overhand loop'], tr: ['Misina ucuna ilmek', 'Diğer adları: Double loop, Double overhand loop'] },
+  uni: { en: ['Anything with a ring', 'Also called the Grinner knot or Duncan loop'], tr: ['Halkası olan bir şey', 'Diğer adları Grinner knot ve Duncan loop'] },
+  surgeon: { en: ['A loop at the end', 'Also called the double loop or double overhand loop'], tr: ['Misina ucuna ilmek', 'Diğer adları Double loop ve Double overhand loop'] },
   snell: { en: ['A hook for bait', 'The knot on hooks that are sold already tied'], tr: ['Yemli av için iğne', 'Hazır bağlı satılan iğnelerdeki düğüm'] },
-  doubleuni: { en: ['Two lines together', 'Also called uni to uni or the double Grinner knot'], tr: ['İki misinayı birbirine', 'Diğer adları: Uni to uni, Double Grinner knot'] },
-  fg: { en: ['Thin braid to a thick leader', 'Also called the Sebile knot or GT knot'], tr: ['İnce ip misinayı kalın lidere', 'Diğer adları: Sebile knot, GT knot'] },
+  doubleuni: { en: ['Two lines together', 'Also called uni to uni or the double Grinner knot'], tr: ['İki misinayı birbirine', 'Diğer adları Uni to uni ve Double Grinner knot'] },
+  fg: { en: ['Thin braid to a thick leader', 'Also called the Sebile knot or GT knot'], tr: ['İnce ip misinayı kalın lidere', 'Diğer adları Sebile knot ve GT knot'] },
 };
 
 // Where each strength number comes from: [note, sources].
@@ -118,7 +118,7 @@ export const turkish = {
   },
   snell: {
     name: 'Snell', use: 'Yalnızca halkaya değil, iğnenin sapına sarılır. Böylece çekiş iğneyle aynı doğrultuda olur. Yemli avda sevilir.',
-    proof: 'Testler birbirini hiç tutmuyor: birinde %93, bir başkasında %45. Büyük bir balıkta güvenmeden önce kendi düğümünü dene.',
+    proof: 'Testler birbirini hiç tutmuyor. Birinde %93, bir başkasında %45. Büyük bir balıkta güvenmeden önce kendi düğümünü dene.',
     steps: [
       ['Misinayı sapa yatır', 'Ucu iğnenin halkasından geçir ve iğnenin düz kısmı boyunca yatır.'],
       ['Bir ilmek yap', 'Ucu halkaya doğru geri döndür. İğnenin yanında bir ilmek dursun.'],

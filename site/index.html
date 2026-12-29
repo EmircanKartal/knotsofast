@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>knot so fast: fishing knots in 3D</title>
 <meta name="description" content="Learn to tie seven fishing knots in 3D, one step at a time. Every knot shows its level and how strong it is. In English and Turkish.">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="The seven knots as plain text">
+<link rel="canonical" href="https://knotsofast.emircankartal.com/">
+<meta name="theme-color" content="#ffd84d">
 <meta property="og:title" content="knot so fast: fishing knots in 3D">
 <meta property="og:description" content="Learn to tie seven fishing knots, one step at a time.">
 <meta property="og:type" content="website">
@@ -13,6 +16,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"knot so fast","url":"https://knotsofast.emircankartal.com/","description":"Learn to tie seven fishing knots in 3D, one step at a time.","inLanguage":["en","tr"],"isAccessibleForFree":true,"learningResourceType":"Interactive guide","license":"https://opensource.org/license/mit","about":"Fishing knots"}</script>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
@@ -57,7 +61,7 @@
 
 <dialog id="how" aria-labelledby="howTitle">
   <div class="sheet">
-    <div class="top"><button type="button" id="close" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <div class="top"><span aria-hidden="true" data-w="howTitle"></span><button type="button" id="close" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
     <div class="hero">
       <h2 id="howTitle" data-w="howTitle"></h2>
       <p data-w="howText"></p>
@@ -70,5 +74,7 @@
   </div>
 </dialog>
 <script type="module" src="app.js"></script>
+<!-- Counts visits without cookies. The token is a public page id, not a secret. -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9f80ddf76ff84199aee8db64df627278", "spa": false}'></script>
 </body>
 </html>

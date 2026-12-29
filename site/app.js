@@ -27,7 +27,7 @@ function speak(to) {
   $('h1').innerHTML = w('h1').split(' ').map((x, i) => `<span style="--i:${i}">${x}</span>`).join(' ');
   $('#list').innerHTML = '<i id="light"></i>' + knots.map((k, i) => { const [need, aka] = needs[k.id][to]; return `<button type="button" id="pick-${k.id}" data-i="${i}" style="--i:${i}"><b>${need}</b><span class="more"><span><strong>${say(k).name}</strong><span>${aka}</span><span class="facts">${level(k.level)}<span>${(k.guess ? '~' : '') + range(k)} ${w(k.guess ? 'guess' : 'kept')}</span></span></span></span></button>`; }).join(''); mark();
   $('#storyText').innerHTML = w('storyText').map(t => `<p>${t}</p>`).join('');
-  const row = k => `<li id="test-${k.id}"><b>${say(k).name}</b>${bar(k)}<strong>${(k.guess ? '~' : '') + range(k)}</strong><p>${tests[k.id][to]}<span>${tests[k.id].from.map(s => `<a href="${sources[s][1]}" target="_blank" rel="noopener">${sources[s][0]}</a>`).join('')}</span></p></li>`, joins = k => k.id === 'doubleuni' || k.id === 'fg';
+  const row = k => `<li id="test-${k.id}"><b>${say(k).name}<em>${w('here')}</em></b>${bar(k)}<strong>${(k.guess ? '~' : '') + range(k)}</strong><p>${tests[k.id][to]}<span>${tests[k.id].from.map(s => `<a href="${sources[s][1]}" target="_blank" rel="noopener">${sources[s][0]}</a>`).join('')}</span></p></li>`, joins = k => k.id === 'doubleuni' || k.id === 'fg';
   $('#tests').innerHTML = `<h3>${w('hooks')}</h3><ul>${knots.filter(k => !joins(k)).map(row).join('')}</ul><h3>${w('joins')}</h3><ul>${knots.filter(joins).map(row).join('')}</ul>`; $('#also').href = sources.steps[1]; drawStory();
 }
 
@@ -43,7 +43,7 @@ function mark() {
   const row = rows[pick], head = row.firstChild.offsetHeight; $('#light').style.cssText = `height:${head + row.querySelector('.more > span').scrollHeight}px;transform:translateY(${pick * head}px)`;
 }
 const tint = () => zone === 2 ? STORY : zone ? knots[pick].ground : COVER;
-function look() { if (now >= 0) return; const y = cover.scrollTop + cover.clientHeight / 2, z = $('#story').offsetTop <= y ? 2 : $('#pick').offsetTop <= y ? 1 : 0; if (z === zone) return; zone = z; count(); if (steps.length) ground(tint()); }
+function look() { if (now >= 0) return; const y = cover.scrollTop + cover.clientHeight / 2, z = $('#story').offsetTop <= y ? 2 : $('#pick').offsetTop <= y ? 1 : 0; if (z === zone) return; zone = z; count(); boxes(); if (steps.length) ground(tint()); }
 // Keys and taps can choose a row that is still hidden behind the lower edge.
 function reveal() { const head = $('#list b').offsetHeight, top = $('#list').offsetTop + pick * head, low = top + parseFloat($('#light').style.height) + 130 - cover.clientHeight; if (low > cover.scrollTop) glide(low); else if (top - 120 < cover.scrollTop) glide(Math.max($('#pick').offsetTop, top - 120)); }
 async function choose(i, show) {
@@ -58,9 +58,13 @@ function build(k, m) {
   const list = k.steps(m), dip = list.findIndex(q => q.wet);
   return [{ ...done, intro: true }, ...list.map((q, n) => ({ ...q, damp: n >= dip })), { ...done, end: true }];
 }
-function ground(c) { if (c === shown) return; const [a, b] = $('#ground').children, top = b.dataset.top ? a : b, old = top === a ? b : a; old.style.zIndex = 0; top.style.cssText = `background:${c};z-index:1`; top.classList.remove('wipe'); void top.offsetWidth; if (shown) top.classList.add('wipe'); a.dataset.top = b.dataset.top = ''; top.dataset.top = '1'; shown = c; document.body.style.setProperty('--ground', c); }
+function ground(c) { if (c === shown) return; const [a, b] = $('#ground').children, top = b.dataset.top ? a : b, old = top === a ? b : a; old.style.zIndex = 0; top.style.cssText = `background:${c};z-index:1`; top.classList.remove('wipe'); void top.offsetWidth; if (shown) top.classList.add('wipe'); a.dataset.top = b.dataset.top = ''; top.dataset.top = '1'; shown = c; document.body.style.setProperty('--ground', c); $('meta[name=theme-color]').content = c; }
 function boxes() {
-  const cover = now < 0; scene.setBox(small.matches ? cover ? { x: .63, y: .15, w: .9, h: .3 } : { x: .5, y: steps[step]?.intro || steps[step]?.end ? .27 : .36, w: .96, h: steps[step]?.intro || steps[step]?.end ? .4 : .56 } : { x: cover ? .77 : .68, y: .5, w: cover ? .4 : .56, h: .92 });
+  const cover = now < 0; if (small.matches) { // on a phone the knot gets all the room above the words
+    const H = innerHeight, hello = $('h1').offsetTop + $('#cover').offsetTop - 14, end = cover ? zone ? H * .3 : hello : $('#lesson').offsetTop + 6, top = cover && zone ? 0 : 40; document.body.style.setProperty('--edge', `${Math.round(end)}px`);
+    return scene.setBox({ x: cover && (zone || hello < H * .4) ? .63 : .5, y: (top + end) / 2 / H, w: .96, h: Math.max(.16, (end - top) / H) });
+  }
+  scene.setBox({ x: cover ? .77 : .68, y: .5, w: cover ? .4 : .56, h: .92 });
 }
 async function openStep(i, s = 0, { jump = false } = {}) {
   const id = ++ticket, cover = i < 0, k = knots[cover ? pick : i]; let raw; if (!cover) pick = i;
@@ -69,7 +73,7 @@ async function openStep(i, s = 0, { jump = false } = {}) {
   if (!same) { if (loaded !== k.id) { scene.load(k, raw); loaded = k.id; } const home = cover && now >= 0; steps = build(k, raw.marks); steps.forEach((q, n) => { if (q.at === undefined && q.frame === undefined || q.at === null) { let p = n - 1; q.at = scene.place(steps[p]); } }); now = i; document.body.classList.toggle('cover', cover); if (home) { $('#cover').scrollTop = $('#pick').offsetTop; look(); } ground(cover ? tint() : k.ground); }
   const back = same && s < step; step = Math.max(0, Math.min(s < 0 ? steps.length + s : s, steps.length - 1));
   document.body.classList.toggle('cover', cover); if (cover) { drawStory(); mark(); } $('#lesson').hidden = cover; boxes();
-  scene.go(steps[step], { jump: jump || !same, back }); if (!cover) write(k, back); rail(); hash(cover ? '' : k.id); (cover ? knots : knots.slice(i + 1, i + 2)).forEach(k => fetchKnot(k.id).catch(() => {}));
+  scene.go(steps[step], { jump: jump || !same, back }); if (!cover) { write(k); boxes(); } rail(); hash(cover ? '' : k.id); (cover ? knots : knots.slice(i + 1, i + 2)).forEach(k => fetchKnot(k.id).catch(() => {}));
 }
 function write(k) {
   const q = steps[step], box = $('#lesson'), t = say(k), [title, text] = lang === 'tr' ? t.steps[step - 1] ?? [] : [q.title, q.text];
@@ -108,7 +112,7 @@ list.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') retur
 list.addEventListener('pointerleave', () => clearTimeout(soon)); list.addEventListener('focusin', e => { if (e.target.matches('button:focus-visible')) choose(+e.target.dataset.i); });
 list.onclick = e => { const b = e.target.closest('button'); if (!b) return; clearTimeout(soon); const i = +b.dataset.i; finger && i !== pick ? choose(i, true) : open(i); };
 // The language switch, the story and the page about the strength tests.
-$('#lang').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.lang === lang) return; speak(b.dataset.lang); if (now >= 0) write(knots[now]); counted = 0; count(); };
+$('#lang').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.lang === lang) return; speak(b.dataset.lang); if (now >= 0) write(knots[now]); boxes(); counted = 0; count(); };
 const cover = $('#cover'), glide = top => cover.scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' });
 const toList = () => { glide($('#pick').offsetTop); $('#pickTitle').focus({ preventScroll: true }); }, toStory = () => { glide($('#story').offsetTop); $('#storyTitle').focus({ preventScroll: true }); };
 $('#toList').onclick = toList; $('#toStory').onclick = toStory; cover.addEventListener('scroll', look, { passive: true }); addEventListener('resize', mark); document.fonts.ready.then(mark);
@@ -137,12 +141,12 @@ canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.client
 canvas.addEventListener('pointermove', e => { if (!grab) return; scene.drag(e.clientX - grab.x, grab.touch ? 0 : e.clientY - grab.y); grab.x = e.clientX; grab.y = e.clientY; });
 canvas.addEventListener('pointerup', e => { if (!grab) return; const dx = e.clientX - grab.x0, dy = e.clientY - grab.y0; if (grab.touch && Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.3) (dy < 0 ? forward : backward)(); grab = null; });
 canvas.addEventListener('pointercancel', () => { grab = null; });
-small.addEventListener('change', boxes);
+small.addEventListener('change', boxes); addEventListener('resize', boxes); document.fonts.ready.then(boxes);
 addEventListener('hashchange', () => { const i = knots.findIndex(k => '#' + k.id === location.hash); if (i !== now) open(i); });
 
 // Small name tags that follow the line.
 const tags = { end: $('.end'), main: $('.main'), fold: $('.fold'), lead: $('.lead') };
-function label(el, p, on, dx = 16, dy = -14) { el.classList.toggle('on', !!(on && p)); if (!on || !p) return; const [x, y] = scene.screen(p), w = el.offsetWidth; if (x < -9 || y < -9 || x > innerWidth + 9 || y > innerHeight + 9) return el.classList.remove('on'); el.style.transform = `translate(${Math.max(6, Math.min(innerWidth - w - 6, x + dx))}px,${Math.max(66, Math.min(innerHeight - 30, y + dy))}px)`; }
+function label(el, p, on, dx = 16, dy = -14) { el.classList.toggle('on', !!(on && p)); if (!on || !p) return; const [x, y] = scene.screen(p), w = el.offsetWidth; if (x < -9 || y < -9 || x > innerWidth + 9 || y > innerHeight + 9) return el.classList.remove('on'); el.style.transform = `translate(${Math.max(6, Math.min(innerWidth - w - (small.matches ? 32 : 6), x + dx))}px,${Math.max(66, Math.min(innerHeight - 30, y + dy))}px)`; }
 function names() {
   const q = steps[step], k = knots[now], tip = scene.tips(), on = now >= 0 && q && !q.intro && !q.end, bight = tip.fold && !k?.id.startsWith('fg');
   label(tags.end, tip[0], on && !(bight && scene.T() < 1.5) && !(q.cut && !scene.moving()), tip[0]?.[0] < 0 && tip[0]?.[0] > -9 && !bight ? -86 : 16);
