@@ -54,7 +54,8 @@ function slide() {
   if (away && !parked && !calm.matches) park(true); else if (!inside && parked) park(false); if (was && !away) redraw = Math.max(redraw, 0);
 }
 function park(on) { parked = on; const b = $('#motion'); if (on) b.hidden = false; b.classList.toggle('on', !on); b.setAttribute('aria-label', w(on ? 'play' : 'pause')); }
-function look() { slide(); if (now >= 0) return; const y = scroller().scrollTop + view() / 2, z = $('#story').offsetTop <= y ? 2 : $('#pick').offsetTop <= y ? 1 : 0; if (z === 1) bound = false; if (z === zone) return; zone = z; count(); }
+var spot = [0, 0]; // the part of the page at the top of the window, and how far into it. A phone that is turned stays there.
+function look() { slide(); if (now >= 0) return; const at = scroller().scrollTop, parts = [0, $('#pick').offsetTop, $('#story').offsetTop, Infinity], part = parts.findLastIndex(v => v <= at + 1); spot = [part, part < 2 ? (at - parts[part]) / (parts[part + 1] - parts[part]) : 0]; const y = at + view() / 2, z = $('#story').offsetTop <= y ? 2 : $('#pick').offsetTop <= y ? 1 : 0; if (z === 1) bound = false; if (z === zone) return; zone = z; count(); }
 // Keys and taps can choose a row that is still hidden behind the lower edge.
 function reveal() { const head = $('#list b').offsetHeight, top = $('#list').offsetTop + pick * head, low = top + parseFloat($('#light').style.height) + 130 - (small.matches ? innerHeight : cover.clientHeight), y = scroller().scrollTop; if (low > y) glide(low); else if (top - 120 < y) glide(Math.max($('#pick').offsetTop, top - 120)); }
 async function choose(i, show) {
@@ -73,8 +74,10 @@ function build(k, m) {
 // so it changes with the page. It is mixed in OKLab, where the colours in between stay clean.
 const lab = hex => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), [l, m, s] = [.4122214708 * r + .5363325363 * g + .0514459929 * b, .2119034982 * r + .6806995451 * g + .1073969566 * b, .0883024619 * r + .2817188376 * g + .6299787005 * b].map(Math.cbrt); return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s]; };
 const rgb = ([L, a, b]) => { const [l, m, s] = [L + .3963377774 * a + .2158037573 * b, L - .1055613458 * a - .0638541728 * b, L - .0894841775 * a - 1.291485548 * b].map(v => v ** 3); return `rgb(${[4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(v => Math.round(255 * Math.min(1, Math.max(0, v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)))).join(' ')})`; };
-// Halfway between two opposite colours, such as peach and blue, lies a dirty grey. What a mix loses in colour it gets back as light, so it stays clean.
-const blend = (a, b, u) => { const c = a.map((v, i) => v + (b[i] - v) * u), full = ([, x, y]) => Math.hypot(x, y); c[0] = Math.min(Math.max(.97, a[0], b[0]), c[0] + 1.2 * Math.max(0, full(a) + (full(b) - full(a)) * u - full(c))); return c; }, smooth = u => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, MELT = 900, HELLO = lab(COVER), TALE = lab(STORY);
+// Halfway between two opposite colours, such as peach and blue, lies a dirty grey. What a mix loses in colour it gets back as light and as a soft tint:
+// the one it is closest to, or the lilac of an evening sky if it has none of its own.
+const blend = (a, b, u) => { const c = a.map((v, i) => v + (b[i] - v) * u), full = ([, x, y]) => Math.hypot(x, y), lost = Math.max(0, full(a) + (full(b) - full(a)) * u - full(c)); if (!lost) return c;
+  const x = (a[1] + b[1]) / 2, y = (a[2] + b[2]) / 2, own = Math.hypot(x, y), s = smooth((own - .015) / .03); c[0] = Math.min(Math.max(.95, a[0], b[0]), c[0] + .9 * lost); c[1] += lost * .6 * (own ? x / own * s : 0) + lost * .6 * .72 * (1 - s); c[2] += lost * .6 * (own ? y / own * s : 0) - lost * .6 * .69 * (1 - s); return c; }, smooth = u => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, MELT = 900, HELLO = lab(COVER), TALE = lab(STORY);
 const edges = [$('header'), $('nav'), $('#lesson')], sky = $('#sky').style, floor = $('#floor').style; let floored = '';
 var from = HELLO, to = HELLO, base = HELLO, painted = HELLO, since = -MELT, shade = '', rest = 0, seen = 0, tide = [{ at: 0, v: 0 }, { at: 0, v: 0 }]; // tide: how far the list's and the story's colour have come in
 // The colour follows the page like something on a soft spring: right behind a slow finger, but never faster than the eye likes when the page jumps.
@@ -104,7 +107,7 @@ function wash(t) {
   const done = waves.findLastIndex(v => t - v.since >= WAVE); if (done >= 0) { under = waves[done].to; waves.splice(0, done + 1); }
   const css = waves.map(v => { const p = smooth((t - v.since) / WAVE), c = rgb(mix(v.to)).slice(4, -1), [x, y] = v.at, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)), full = way === 'tide' ? innerHeight : far, edge = full * .6, at = p * (full + edge) - edge;
     const stops = SOFT.map((a, i) => `rgb(${c} / ${a}) ${Math.round(at + edge * i / 5)}px`).join(); return way === 'tide' ? `linear-gradient(to top, ${stops})` : `radial-gradient(circle at ${Math.round(x)}px ${Math.round(y)}px, ${stops})`; }).reverse().join() || 'none';
-  sky.backgroundImage = css; for (const e of edges) e.style.setProperty('--wash', css); if (small.matches && waves.length) for (const [q, x, y] of [['header', 0, 0], ['nav', 20, 46], ['#lesson', 20, 56]]) { const r = $(q).getBoundingClientRect(); $(q).style.setProperty('--wash-at', `${x - r.left}px ${y - r.top}px`); } return css;
+  sky.backgroundImage = css; for (const e of edges) e.style.setProperty('--wash', css); if (small.matches && waves.length) for (const [q, x, y] of [['header', 0, 20], ['nav', 20, 46], ['#lesson', 20, 56]]) { const r = $(q).getBoundingClientRect(); $(q).style.setProperty('--wash-at', `${x - r.left}px ${y - r.top}px`); } return css;
 }
 function boxes() {
   redraw = 1; const first = now < 0; if (small.matches) { // on a phone the knot gets all the room above the words
@@ -202,7 +205,7 @@ for (const own of ['wheel', 'touchmove']) cover.addEventListener(own, () => { bo
 $('#motion').onclick = () => park(!parked);
 // A phone's browser hides and shows its bars while the page scrolls. That changes only the height of the window, and must not touch the page.
 let wide = innerWidth, tall = small.matches; const fitAll = () => { scene.resize(); titles(); drawStory(); mark(); boxes(); };
-addEventListener('resize', () => { const bars = small.matches && tall && innerWidth === wide; wide = innerWidth; tall = small.matches; if (!bars) fitAll(); else if (now >= 0) boxes(); });
+addEventListener('resize', () => { const bars = small.matches && tall && innerWidth === wide, [part, far] = spot, turned = tall !== small.matches; wide = innerWidth; tall = small.matches; if (!bars) { fitAll(); if (now < 0 && (turned || small.matches)) { const parts = [0, $('#pick').offsetTop, $('#story').offsetTop, 0]; scroller().scrollTop = parts[part] + far * (part < 2 ? parts[part + 1] - parts[part] : 0); look(); } } else if (now >= 0) boxes(); });
 document.fonts.ready.then(boxes); document.addEventListener('visibilitychange', () => { redraw = Math.max(redraw, 0); }); canvas.addEventListener('webglcontextrestored', () => { redraw = 1; });
 addEventListener('hashchange', () => { const i = knots.findIndex(k => '#' + k.id === location.hash); if (i !== now) open(i); });
 

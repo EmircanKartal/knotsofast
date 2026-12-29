@@ -135,11 +135,11 @@ dialog[open] { animation: pop .6s var(--out); } dialog::backdrop { background: r
   header { padding: 14px 18px; } #brand svg { height: 50px; margin-block: -5px; } header #home, #crumb { font-size: 15px; } header { gap: 14px; } body:not(.cover) #git { display: none; }
   /* The page scrolls without a mask, because phones redraw a mask on every frame. The top and the bottom fade into the plain ground instead. */
   header::before, .cover nav::before { content: ''; position: absolute; z-index: -1; pointer-events: none; }
-  header::before { inset: 0 0 auto; height: 86px; background: linear-gradient(var(--ground) 62px, transparent); opacity: 0; transition: opacity .3s; } .slid header::before, body:not(.cover) header::before { opacity: 1; }
+  header::before { inset: -20px 0 auto; height: 106px; background: linear-gradient(var(--ground) 82px, transparent); will-change: opacity; opacity: 0; transition: opacity .3s; } .slid header::before, body:not(.cover) header::before { opacity: 1; }
   .cover nav::before { inset: -46px -20px -20px; background: linear-gradient(transparent, var(--ground) 40px); }
   /* Tide and ripple: these soft edges are cut out of the same picture as the ground. */
   .waves header::before, .waves nav::before, .waves #lesson::before { background: var(--wash, none) var(--wash-at, 0 0) / 100vw 100lvh no-repeat var(--ground); mask-image: linear-gradient(var(--soft)); }
-  .waves header::before { --soft: #000 62px, transparent; } .waves nav::before { --soft: transparent, #000 40px; } .waves #lesson::before { --soft: transparent, #000 52px; }
+  .waves header::before { --soft: #000 82px, transparent; } .waves nav::before { --soft: transparent, #000 40px; } .waves #lesson::before { --soft: transparent, #000 52px; }
   #lesson { left: 20px; right: 20px; top: auto; bottom: 96px; width: auto; transform: none; min-height: 158px; }
   #lesson h2 { font-size: clamp(34px, 9.4vw, 60px); } #lesson p { font-size: 18px; margin-top: 10px; max-width: 44ch; } #lesson .proof { font-size: 15px; margin-top: 8px; max-width: 56ch; line-height: 1.35; } #lesson .how { pointer-events: auto; margin-top: 10px; }
 #lesson .level { font-size: 16px; margin-bottom: 8px; }
