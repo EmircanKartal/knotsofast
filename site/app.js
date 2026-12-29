@@ -33,7 +33,8 @@ function speak(to) {
 
 // The line beside the story is measured from the paragraphs, and drawn when the story comes into view.
 function drawStory() { const box = $('#story'); if (!box.offsetHeight) return; const link = box.querySelector('a'); storyLine($('#storyLine'), [...$('#storyText').children].map(p => p.offsetTop + 12), link.offsetTop + 22); }
-new IntersectionObserver(([e], me) => { if (e.isIntersecting) { $('#story').classList.add('in'); me.disconnect(); } }, { threshold: .2 }).observe($('#story')); // once, so that nothing moves again on the way back addEventListener('resize', drawStory); document.fonts.ready.then(drawStory);
+new IntersectionObserver(([e], me) => { if (e.isIntersecting) { $('#story').classList.add('in'); me.disconnect(); } }, { threshold: .2 }).observe($('#story')); // once, so that nothing moves again on the way back
+addEventListener('resize', drawStory); document.fonts.ready.then(drawStory);
 
 // The welcome screen has three parts: the hello, the list and the story. In the list one knot is always chosen.
 // It opens to say what it is, and the knot on the right and the colour follow it.
@@ -63,15 +64,18 @@ function build(k, m) {
   return [{ ...done, intro: true }, ...list.map((q, n) => ({ ...q, damp: n >= dip })), { ...done, end: true }];
 }
 // The colour behind everything. Between two knots it melts from one into the other. On the welcome screen it follows the scroll position,
-// so it changes exactly as fast as the page moves. It is mixed in OKLab, where the colours in between stay clean.
+// so it changes with the page. It is mixed in OKLab, where the colours in between stay clean.
 const lab = hex => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), [l, m, s] = [.4122214708 * r + .5363325363 * g + .0514459929 * b, .2119034982 * r + .6806995451 * g + .1073969566 * b, .0883024619 * r + .2817188376 * g + .6299787005 * b].map(Math.cbrt); return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s]; };
 const rgb = ([L, a, b]) => { const [l, m, s] = [L + .3963377774 * a + .2158037573 * b, L - .1055613458 * a - .0638541728 * b, L - .0894841775 * a - 1.291485548 * b].map(v => v ** 3); return `rgb(${[4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(v => Math.round(255 * Math.min(1, Math.max(0, v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)))).join(' ')})`; };
 const blend = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), smooth = u => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, MELT = 900, HELLO = lab(COVER), TALE = lab(STORY);
-var from = HELLO, to = HELLO, base = HELLO, painted = HELLO, since = -MELT, shade = '', rest = 0;
+var from = HELLO, to = HELLO, base = HELLO, painted = HELLO, since = -MELT, shade = '', rest = 0, seen = 0, tide = [{ at: 0, v: 0 }, { at: 0, v: 0 }]; // tide: how far the list's and the story's colour have come in
+// The colour follows the page like something on a soft spring: right behind a slow finger, but never faster than the eye likes when the page jumps.
+function follow(p, goal, dt) { const w = 8, d = p.at - goal, k = (p.v + w * d) * dt, e = Math.exp(-w * dt); p.at = goal + (d + k) * e; p.v = (p.v - w * k) * e; if (calm.matches || Math.abs(p.at - goal) + Math.abs(p.v) < .002) { p.at = goal; p.v = 0; } return p.at; }
 function ground(c) { const next = lab(c); if (next.every((v, i) => v === to[i]) && now < 0) return; from = now < 0 ? base : painted; to = next; since = performance.now(); }
 function paint(t) {
   base = blend(from, to, calm.matches ? 1 : smooth((t - since) / MELT)); let c = base, sun = to === HELLO || to.every((v, i) => v === HELLO[i]);
-  if (now < 0) { const y = cover.scrollTop, H = cover.clientHeight, near = e => smooth((y - e.offsetTop) / (H * .7) + 1), a = near($('#pick')), b = near($('#story')); c = blend(blend(HELLO, base, a), TALE, b); sun = b < .5 && (a < .5 || sun); }
+  const dt = (t - seen) / 1000; seen = t; if (now >= 0) { tide[0] = { at: 1, v: 0 }; tide[1] = { at: 0, v: 0 }; } // a lesson always goes back to the list
+  else { const y = cover.scrollTop, H = cover.clientHeight, near = e => smooth((y - e.offsetTop) / (H * .7) + 1), a = follow(tide[0], near($('#pick')), dt), b = follow(tide[1], near($('#story')), dt); c = blend(blend(HELLO, base, a), TALE, b); sun = b < .5 && (a < .5 || sun); }
   painted = c; const css = rgb(c); if (css === shade) return; shade = css; document.body.style.setProperty('--ground', css);
   // The logo's loop is blue and red on yellow, and white and blue on every other colour, where red would fade.
   const s = $('#brand').style; s.setProperty('--from', sun ? 'var(--blue)' : 'var(--white)'); s.setProperty('--onto', sun ? 'var(--red)' : 'var(--blue)');
