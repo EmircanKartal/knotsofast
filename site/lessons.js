@@ -67,7 +67,7 @@ export const knots = [
     ],
   },
   {
-    id: 'snell', turn: .245, cutAt: .9, name: 'Snell', level: 2, ground: '#ffb27a', use: 'Wraps the hook’s shank instead of only its eye, so the pull runs straight along the hook. Popular for bait.',
+    id: 'snell', turn: .245, cutAt: .9, name: 'Snell', level: 2, ground: '#ffc8a4', use: 'Wraps the hook’s shank instead of only its eye, so the pull runs straight along the hook. Popular for bait.',
     strength: [45, 93], proof: 'Tests disagree a lot: 93% in one and 45% in another. Test yours before you trust it with a big fish.',
     steps: m => [
       { title: 'Lay the line on the shank', text: 'Push the end through the eye and lay it along the straight part of the hook.', at: m.eye, view: [-1, 6.4, -.6], both: true },

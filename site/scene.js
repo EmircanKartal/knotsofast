@@ -101,8 +101,10 @@ export function createScene(canvas) {
     dragX = dragY = 0; spinTo = step.spin ? 1 : 0; dirty = true;
   }
   const at = v => { T = v; from = to = v; t = 1; dirty = true; };
-  function resize() { const w = innerWidth, h = innerHeight; gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(w, h, false); cam.aspect = w / h; dirty = true; }
-  addEventListener('resize', resize); resize();
+  // The picture is as big as the canvas. A new size empties it, so nothing happens while the size stays the same.
+  let wide = 0, high = 0, clip = 0; const cut3 = () => { gl.setScissorTest(clip > 0); if (clip) gl.setScissor(0, high - clip, wide, clip); };
+  function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (w === wide && h === high) return; wide = w; high = h; gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(w, h, false); cam.aspect = w / h; cut3(); dirty = true; }
+  resize();
   let yaw = 0, pitch = 0, turn = 0;
   function frame(dt) {
     time += dt; if (!knot) return;
@@ -112,7 +114,7 @@ export function createScene(canvas) {
     spin += (spinTo - spin) * k; if (spinTo && !calm) turn += dt * .5 * spin; else turn += (Math.round(turn / (2 * Math.PI)) * 2 * Math.PI - turn) * k;
     yaw += (eye.yaw + dragX + (calm ? 0 : Math.sin(time * .55) * .13) - yaw) * (calm ? 1 : 1 - Math.exp(-dt * 9)); pitch += (.1 + dragY - pitch) * (calm ? 1 : 1 - Math.exp(-dt * 9)); world.rotation.set(0, yaw + turn, 0);
     // Fit the step into the free part of the window, then move that part to its place.
-    const W = innerWidth, H = innerHeight, tall = Math.max(eye.h / box.h, 5.2 * (eye.h / 6.6) / (box.w * W / H)), D = tall / 2 / Math.tan(cam.fov * Math.PI / 360);
+    const W = wide, H = high, tall = Math.max(eye.h / box.h, 5.2 * (eye.h / 6.6) / (box.w * W / H)), D = tall / 2 / Math.tan(cam.fov * Math.PI / 360);
     cam.position.set(eye.x * 1, eye.y + Math.sin(pitch) * D, Math.cos(pitch) * D); cam.lookAt(eye.x, eye.y, 0); cam.setViewOffset(W, H, (.5 - box.x) * W, (.5 - box.y) * H, W, H); sun.target.position.y = eye.y; sun.position.y = eye.y + 9;
     // Up over the knot, a short rest, and down again. The line comes out darker and glossier, and stays so while it is wet.
     const w = time - wetAt, soft = u => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, up = soft(w / 1.5) - soft((w - 2.1) / 1.7), under = wetAt >= 0 && w < 3.9;
@@ -120,6 +122,7 @@ export function createScene(canvas) {
     water.forEach(m => { m.visible = under; if (!under) return; const near = (D - m.position.z) / D; m.position.y = eye.y + eye.h * (-.62 + 1 * up) * near - 20; m.position.x = eye.x; const p = m.geometry.attributes.position; for (let i = 0; i < 221; i++) { const x = p.getX(i) + m.userData.shift; p.setY(i, 20 + Math.sin(x * 1.1 + time * 2.1) * .09 + Math.sin(x * .47 - time * 1.4) * .13); } p.needsUpdate = true; });
     gl.render(scene, cam);
   }
-  const point = new V(), screen = p => { point.set(p[0], p[1], p[2]).applyMatrix4(world.matrixWorld).project(cam); return [(point.x + 1) / 2 * innerWidth, (1 - point.y) / 2 * innerHeight]; };
-  return { load, go, at, frame, screen, place: s => place(s), tips: () => tips, setBox: b => { box = b; }, drag: (x, y) => { dragX += x * .009; dragY = Math.max(-.5, Math.min(.7, dragY + y * .006)); }, moving: () => t < 1 || cut < cutTo, get eye() { return eye; }, T: () => T };
+  const point = new V(), screen = p => { point.set(p[0], p[1], p[2]).applyMatrix4(world.matrixWorld).project(cam); return [(point.x + 1) / 2 * wide, (1 - point.y) / 2 * high]; };
+  return { load, go, at, frame, screen, place: s => place(s), tips: () => tips, resize, size: () => ({ w: wide, h: high }), setBox: (b, end = 0) => { box = b; if (end !== clip) { clip = end; cut3(); gl.setScissorTest(false); gl.clear(); cut3(); } }, // end: nothing is drawn below this line
+    drag: (x, y) => { dragX += x * .009; dragY = Math.max(-.5, Math.min(.7, dragY + y * .006)); }, moving: () => t < 1 || cut < cutTo, get eye() { return eye; }, T: () => T };
 }
