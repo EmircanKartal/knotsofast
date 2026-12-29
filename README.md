@@ -13,9 +13,9 @@ A free 3D guide that teaches beginners how to tie fishing knots. Scroll, swipe o
 
 ## What are you tying?
 
-<img src="docs/knots.webp" alt="The seven knots with their level and strength: improved clinch, Palomar, uni, surgeon's loop, snell, double uni and FG." width="100%">
+<img src="docs/knots.webp" alt="The seven knots with their level: improved clinch, Palomar, uni, surgeon's loop, snell, double uni and FG." width="100%">
 
-The dots show the level. The number shows how much of the line's strength is left after the knot. Every number comes with its source on the site.
+The dots show the level. The site also shows how much of the line's strength each knot keeps, and where that number comes from.
 
 ## The story behind it
 
