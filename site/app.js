@@ -25,7 +25,7 @@ function speak(to) {
   document.querySelectorAll('[data-w]').forEach(e => { e.textContent = w(e.dataset.w); }); document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', w(e.dataset.a)));
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === to));
   let i = 0; $('h1').innerHTML = w('h1').map(line => line.split(' ').map(x => `<span style="--i:${i++}">${x}</span>`).join(' ')).join(' <br>'); // always two lines
-  $('#list').innerHTML = '<i id="light"></i>' + knots.map((k, i) => { const [need, aka] = needs[k.id][to]; return `<button type="button" id="pick-${k.id}" data-i="${i}" style="--i:${i}"><b>${need}</b><span class="more"><span><strong>${say(k).name}</strong><span>${aka}</span><span class="facts">${level(k.level)}<span>${(k.guess ? '~' : '') + range(k)} ${w(k.guess ? 'guess' : 'kept')}</span></span></span></span></button>`; }).join(''); mark();
+  $('#list').innerHTML = '<i id="light"></i>' + knots.map((k, i) => { const [need, aka] = needs[k.id][to]; return `<button type="button" id="pick-${k.id}" data-i="${i}" style="--i:${i}"><b>${need}</b><span class="more"><span><strong>${say(k).name}</strong><span>${aka}</span><span class="facts">${level(k.level)}<span>${(k.guess ? '~' : '') + range(k)} ${w('short')}</span></span></span></span></button>`; }).join(''); shade = ''; mark(); // the light is new too, so it needs its colour again
   $('#storyText').innerHTML = w('storyText').map(t => `<p>${t}</p>`).join('');
   const row = k => `<li id="test-${k.id}"><b>${say(k).name}<em>${w('here')}</em></b>${bar(k)}<strong>${(k.guess ? '~' : '') + range(k)}</strong><p>${tests[k.id][to]}<span>${tests[k.id].from.map(s => `<a href="${sources[s][1]}" target="_blank" rel="noopener">${sources[s][0]}</a>`).join('')}</span></p></li>`, joins = k => k.id === 'doubleuni' || k.id === 'fg';
   $('#tests').innerHTML = `<h3>${w('hooks')}</h3><ul>${knots.filter(k => !joins(k)).map(row).join('')}</ul><h3>${w('joins')}</h3><ul>${knots.filter(joins).map(row).join('')}</ul>`; $('#also').href = sources.steps[1]; drawStory();
@@ -41,14 +41,16 @@ addEventListener('resize', drawStory); document.fonts.ready.then(drawStory);
 var pick = 0, loaded = '', calling = 0, zone = 0, bound = false, edge = 0, away = false; // bound: on the way to the list, away: the knot has left the screen
 function mark() {
   const list = $('#list'), rows = [...list.querySelectorAll('button')]; rows.forEach((b, i) => b.setAttribute('aria-current', i === pick)); if (!list.offsetHeight) return;
-  const row = rows[pick], head = row.firstChild.offsetHeight; $('#light').style.cssText = `height:${head + row.querySelector('.more > span').scrollHeight}px;transform:translateY(${pick * head}px)`;
+  const row = rows[pick], head = row.firstChild.offsetHeight; const light = $('#light').style; light.height = `${head + row.querySelector('.more > span').scrollHeight}px`; light.transform = `translateY(${pick * head}px)`;
 }
 // On a phone the knot belongs to the first screen, so it lives inside the page there and scrolls with the words. In a lesson it goes back behind everything.
 function slide() {
   const world = $('#world'), inside = small.matches && now < 0; if (inside !== (world.parentNode === cover)) (inside ? cover : document.body).prepend(world);
   const y = inside ? cover.scrollTop : 0; away = y > edge + 20; document.body.classList.toggle('slid', y > 6);
 }
-function look() { slide(); if (now >= 0) return; const y = cover.scrollTop + cover.clientHeight / 2, z = $('#story').offsetTop <= y ? 2 : $('#pick').offsetTop <= y ? 1 : 0; if (z === 1) bound = false; if (z === zone) return; zone = z; count(); boxes(); }
+// While a phone's page scrolls, the knot is not drawn again, only moved, so the scrolling gets all of the phone's power.
+var gliding = 0;
+function look() { slide(); if (now >= 0) return; if (small.matches && zone >= 0 && loaded) gliding = performance.now() + 120; const y = cover.scrollTop + cover.clientHeight / 2, z = $('#story').offsetTop <= y ? 2 : $('#pick').offsetTop <= y ? 1 : 0; if (z === 1) bound = false; if (z === zone) return; zone = z; count(); boxes(); }
 // Keys and taps can choose a row that is still hidden behind the lower edge.
 function reveal() { const head = $('#list b').offsetHeight, top = $('#list').offsetTop + pick * head, low = top + parseFloat($('#light').style.height) + 130 - cover.clientHeight; if (low > cover.scrollTop) glide(low); else if (top - 120 < cover.scrollTop) glide(Math.max($('#pick').offsetTop, top - 120)); }
 async function choose(i, show) {
@@ -68,18 +70,36 @@ function build(k, m) {
 const lab = hex => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), [l, m, s] = [.4122214708 * r + .5363325363 * g + .0514459929 * b, .2119034982 * r + .6806995451 * g + .1073969566 * b, .0883024619 * r + .2817188376 * g + .6299787005 * b].map(Math.cbrt); return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s]; };
 const rgb = ([L, a, b]) => { const [l, m, s] = [L + .3963377774 * a + .2158037573 * b, L - .1055613458 * a - .0638541728 * b, L - .0894841775 * a - 1.291485548 * b].map(v => v ** 3); return `rgb(${[4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(v => Math.round(255 * Math.min(1, Math.max(0, v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)))).join(' ')})`; };
 const blend = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), smooth = u => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, MELT = 900, HELLO = lab(COVER), TALE = lab(STORY);
+const edges = [$('header'), $('nav'), $('#lesson')];
 var from = HELLO, to = HELLO, base = HELLO, painted = HELLO, since = -MELT, shade = '', rest = 0, seen = 0, tide = [{ at: 0, v: 0 }, { at: 0, v: 0 }]; // tide: how far the list's and the story's colour have come in
 // The colour follows the page like something on a soft spring: right behind a slow finger, but never faster than the eye likes when the page jumps.
 function follow(p, goal, dt) { const w = 8, d = p.at - goal, k = (p.v + w * d) * dt, e = Math.exp(-w * dt); p.at = goal + (d + k) * e; p.v = (p.v - w * k) * e; if (calm.matches || Math.abs(p.at - goal) + Math.abs(p.v) < .002) { p.at = goal; p.v = 0; } return p.at; }
-function ground(c) { const next = lab(c); if (next.every((v, i) => v === to[i]) && now < 0) return; from = now < 0 ? base : painted; to = next; since = performance.now(); }
+// How a new colour arrives. The first one is what everybody sees: change the order to change that. The others can be tried by adding ?color=tide or
+// ?color=ripple to the address. Melt turns the whole ground, a tide rises from below, and a ripple spreads from the place that was touched.
+const WAYS = ['melt', 'tide', 'ripple'], way = WAYS.find(x => x === new URLSearchParams(location.search).get('color')) ?? WAYS[0], WAVE = 1000, SOFT = [1, .9, .65, .35, .1, 0];
+let under = HELLO, waves = [], mix = c => c, touch = [innerWidth / 2, innerHeight / 2]; if (way !== 'melt') document.body.classList.add('waves');
+for (const e of ['pointerdown', 'pointermove']) addEventListener(e, e => { touch = [e.clientX, e.clientY]; }, { passive: true, capture: true }); addEventListener('keydown', () => { touch = [innerWidth / 2, innerHeight / 2]; }, true);
+function ground(c) { const next = lab(c); if (next.every((v, i) => v === to[i]) && now < 0) return;
+  if (now >= 0) { under = mix(under); waves.forEach(v => { v.to = mix(v.to); }); mix = c => c; } if (way === 'melt' || calm.matches) { under = next; waves = []; } else waves.push({ to: next, since: performance.now(), at: touch });
+  from = now < 0 ? base : painted; to = next; since = performance.now(); }
 function paint(t) {
   base = blend(from, to, calm.matches ? 1 : smooth((t - since) / MELT)); let c = base, sun = to === HELLO || to.every((v, i) => v === HELLO[i]);
-  const dt = (t - seen) / 1000; seen = t; if (now >= 0) { tide[0] = { at: 1, v: 0 }; tide[1] = { at: 0, v: 0 }; } // a lesson always goes back to the list
-  else { const y = cover.scrollTop, H = cover.clientHeight, near = e => smooth((y - e.offsetTop) / (H * .7) + 1), a = follow(tide[0], near($('#pick')), dt), b = follow(tide[1], near($('#story')), dt); c = blend(blend(HELLO, base, a), TALE, b); sun = b < .5 && (a < .5 || sun); }
-  painted = c; const css = rgb(c); if (css === shade) return; shade = css; document.body.style.setProperty('--ground', css);
+  const dt = Math.min(.05, (t - seen) / 1000); seen = t; /* a late frame doesn't make the colour skip ahead */ if (now >= 0) { tide[0] = { at: 1, v: 0 }; tide[1] = { at: 0, v: 0 }; } // a lesson always goes back to the list
+  else { const y = cover.scrollTop, H = cover.clientHeight, near = e => smooth((y - e.offsetTop) / (H * .7) + 1), a = follow(tide[0], near($('#pick')), dt), b = follow(tide[1], near($('#story')), dt); mix = c => blend(blend(HELLO, c, a), TALE, b); c = mix(base); sun = b < .5 && (a < .5 || sun); }
+  painted = c; const all = way === 'melt' ? '' : wash(t), css = rgb(way === 'melt' ? c : mix(under)); if (css + all === shade) return; shade = css + all;
+  // Only the few parts that show the colour are told about it. Through the body, every element on the page would be worked out again on every frame.
+  document.body.style.backgroundColor = css; for (const e of edges) e.style.setProperty('--ground', css);
+  $('#light').style.setProperty('--deep', rgb([c[0] - .075, c[1] * 1.5, c[2] * 1.5]).slice(4, -1)); // the light behind the chosen row: the same colour, only deeper
   // The logo's loop is blue and red on yellow, and white and blue on every other colour, where red would fade.
   const s = $('#brand').style; s.setProperty('--from', sun ? 'var(--blue)' : 'var(--white)'); s.setProperty('--onto', sun ? 'var(--red)' : 'var(--blue)');
   clearTimeout(rest); rest = setTimeout(() => { $('meta[name=theme-color]').content = css; }, 160); // the browser's own bar follows once the colour rests
+}
+// The tide's and the ripple's layers, the newest on top. On phones the soft edges of the header, the words and the buttons show the same picture, shifted to where they are.
+function wash(t) {
+  const done = waves.findLastIndex(v => t - v.since >= WAVE); if (done >= 0) { under = waves[done].to; waves.splice(0, done + 1); }
+  const css = waves.map(v => { const p = smooth((t - v.since) / WAVE), c = rgb(mix(v.to)).slice(4, -1), [x, y] = v.at, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)), full = way === 'tide' ? innerHeight : far, edge = full * .6, at = p * (full + edge) - edge;
+    const stops = SOFT.map((a, i) => `rgb(${c} / ${a}) ${Math.round(at + edge * i / 5)}px`).join(); return way === 'tide' ? `linear-gradient(to top, ${stops})` : `radial-gradient(circle at ${Math.round(x)}px ${Math.round(y)}px, ${stops})`; }).reverse().join() || 'none';
+  document.body.style.backgroundImage = css; for (const e of edges) e.style.setProperty('--wash', css); if (small.matches && waves.length) for (const [q, x, y] of [['header', 0, 0], ['nav', 20, 46], ['#lesson', 20, 56]]) { const r = $(q).getBoundingClientRect(); $(q).style.setProperty('--wash-at', `${x - r.left}px ${y - r.top}px`); } return css;
 }
 function boxes() {
   slide();  const cover = now < 0; if (small.matches) { // on a phone the knot gets all the room above the words
@@ -185,7 +205,7 @@ function names() {
   label(tags.lead, k?.id === 'doubleuni' ? [.13, -e.h * .36, 0] : [0, e.y - e.h * .3, 0], on && q.both && (k.id === 'fg' || k.id === 'doubleuni'), 20);
 }
 let prev = performance.now();
-function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - prev) / 1000); prev = t; if (steps.length) paint(performance.now()); if (!away) scene.frame(dt); names(); }
+function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - prev) / 1000); prev = t; if (steps.length) paint(performance.now()); if (!away && !(gliding > t)) scene.frame(dt); names(); }
 requestAnimationFrame(loop);
 window.guide = { open, scene, get state() { return { now, step, n: steps.length, zone }; } };
 speak(lang);
