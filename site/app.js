@@ -74,7 +74,7 @@ function follow(p, goal, dt) { const w = 8, d = p.at - goal, k = (p.v + w * d) *
 function ground(c) { const next = lab(c); if (next.every((v, i) => v === to[i]) && now < 0) return; from = now < 0 ? base : painted; to = next; since = performance.now(); }
 function paint(t) {
   base = blend(from, to, calm.matches ? 1 : smooth((t - since) / MELT)); let c = base, sun = to === HELLO || to.every((v, i) => v === HELLO[i]);
-  const dt = (t - seen) / 1000; seen = t; if (now >= 0) { tide[0] = { at: 1, v: 0 }; tide[1] = { at: 0, v: 0 }; } // a lesson always goes back to the list
+  const dt = Math.min(.25, (t - seen) / 1000); seen = t; /* a late frame doesn't make the colour skip ahead */ if (now >= 0) { tide[0] = { at: 1, v: 0 }; tide[1] = { at: 0, v: 0 }; } // a lesson always goes back to the list
   else { const y = cover.scrollTop, H = cover.clientHeight, near = e => smooth((y - e.offsetTop) / (H * .7) + 1), a = follow(tide[0], near($('#pick')), dt), b = follow(tide[1], near($('#story')), dt); c = blend(blend(HELLO, base, a), TALE, b); sun = b < .5 && (a < .5 || sun); }
   painted = c; const css = rgb(c); if (css === shade) return; shade = css; document.body.style.setProperty('--ground', css);
   // The logo's loop is blue and red on yellow, and white and blue on every other colour, where red would fade.
