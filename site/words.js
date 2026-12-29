@@ -34,7 +34,7 @@ export const ui = {
     here: 'Bu düğüm', hooks: 'İğne ve ilmek düğümleri', joins: 'İki misinayı birleştirenler',
     fair: 'İki grup farklı şekilde test edildi, bu yüzden düğümleri yalnızca kendi grubu içinde karşılaştır. Senin sonucun misinana ve düğümü ne kadar düzgün attığına bağlı.', also: 'Sarım sayılarını ve kullanım yerlerini kontrol ettiğimiz kaynak',
     storyTitle: 'Bu site nasıl ortaya çıktı?',
-    storyText: ['Balığa çıkmak için düğüm atmayı gerçekten bilen biri gerekir. Bizim için o kişi bir komşu çocuğuydu.', 'Küçükken ona biz bakardık. 10 yaşında dedesiyle balığa çıkmaya başladı ve şimdi balıkçılıkta uzman oldu. Her şeyi bize o öğretiyor.', 'Ama her zaman yanımızda olamıyor. Ben de sırf eğlencesine knot so fast’i yaptım. Canımız balığa gitmek istediğinde o gelemese bile düğümü kendimiz atalım diye.'],
+    storyText: ['Balığa çıkmak için düğüm atmayı gerçekten bilen biri gerekir. Bizim için o kişi bir komşu çocuğuydu.', 'Küçükken biz ona bakıcılık yapardık. 10 yaşında dedesiyle balığa çıkmaya başladı ve şimdi balıkçılıkta uzman oldu. Her şeyi bize o öğretiyor.', 'Ama her zaman yanımızda olamıyor. Ben de sırf eğlencesine knot so fast’i yaptım. Canımız balığa gitmek istediğinde o gelemese bile düğümü kendimiz atalım diye.'],
     code: 'Kodu GitHub’da gör',
   },
 };
