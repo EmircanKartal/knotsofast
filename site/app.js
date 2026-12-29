@@ -1,6 +1,7 @@
 // Moves through the knots and their steps. Down goes forward, up goes back.
 import { knots, sources } from './lessons.js';
 import { ui, tests, turkish } from './words.js';
+import { pullTest, stopPull, storyLine } from './draw.js';
 import { createScene } from './scene.js';
 const $ = s => document.querySelector(s), COVER = '#ffd84d';
 const scene = createScene($('#world')), files = {}, small = matchMedia('(max-aspect-ratio: 1/1)');
@@ -18,15 +19,20 @@ function dial(k) {
   const [a, b] = k.strength, mid = (a + b) / 2, lo = b - a < 3 ? mid - 1.5 : a, hi = b - a < 3 ? mid + 1.5 : b;
   return `<div class="strength"><svg class="dial" viewBox="0 0 200 124" role="img" aria-label="${w('gauge')}: ${range(k)}"><path class="track" d="${arc(0, 100)}"/><path class="band ${k.guess ? 'guess' : ''}" d="${arc(lo, hi)}"/><g class="needle" style="--to:${(mid * 1.8 - 90).toFixed(1)}deg"><path style="fill:var(--red)" d="M95 100L100 34L105 100z"/></g><circle cx="100" cy="100" r="9" fill="var(--ink)"/><text x="20" y="122">0</text><text x="180" y="122">100</text></svg><p style="margin:0"><b>${range(k)}</b><span>${w(k.guess ? 'guess' : 'kept')}</span></p></div><button type="button" class="how" data-knot="${k.id}" aria-haspopup="dialog">${w('ask')}</button>`;
 }
+const bar = k => `<span class="bar"><i class="${k.guess ? 'guess' : ''}" style="left:${k.strength[0]}%;width:${k.strength[1] - k.strength[0]}%"></i></span>`;
 function speak(to) {
   lang = to; document.documentElement.lang = to; document.title = w('title'); try { localStorage.setItem('lang', to); } catch { /* storage may be off */ }
   document.querySelectorAll('[data-w]').forEach(e => { e.textContent = w(e.dataset.w); }); document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', w(e.dataset.a)));
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === to));
-  $('#list').innerHTML = knots.map((k, i) => `<button type="button" id="pick-${k.id}" data-i="${i}"><b>${say(k).name}</b>${level(k.level)}<span class="bar"><i class="${k.guess ? 'guess' : ''}" style="left:${k.strength[0]}%;width:${k.strength[1] - k.strength[0]}%"></i></span><small>${(k.guess ? '~' : '') + range(k)}</small></button>`).join('');
-  $('#storyText').innerHTML = w('storyText').map(t => `<p>${t}</p>`).join(''); $('#kg10').textContent = w('kg', 10); $('#kg8').textContent = w('kg', 8);
-  const row = k => `<li id="test-${k.id}"><b>${say(k).name}</b><strong>${(k.guess ? '~' : '') + range(k)}</strong><p>${tests[k.id][to]}<span>${tests[k.id].from.map(s => `<a href="${sources[s][1]}" target="_blank" rel="noopener">${sources[s][0]}</a>`).join('')}</span></p></li>`, joins = k => k.id === 'doubleuni' || k.id === 'fg';
-  $('#tests').innerHTML = `<h3>${w('hooks')}</h3><ul>${knots.filter(k => !joins(k)).map(row).join('')}</ul><h3>${w('joins')}</h3><ul>${knots.filter(joins).map(row).join('')}</ul>`; $('#also').href = sources.steps[1];
+  $('#list').innerHTML = knots.map((k, i) => `<button type="button" id="pick-${k.id}" data-i="${i}" style="--i:${i}"><b>${say(k).name}</b>${level(k.level)}${bar(k)}<small>${(k.guess ? '~' : '') + range(k)}</small></button>`).join('');
+  $('#storyText').innerHTML = w('storyText').map(t => `<p>${t}</p>`).join('');
+  const row = k => `<li id="test-${k.id}"><b>${say(k).name}</b>${bar(k)}<strong>${(k.guess ? '~' : '') + range(k)}</strong><p>${tests[k.id][to]}<span>${tests[k.id].from.map(s => `<a href="${sources[s][1]}" target="_blank" rel="noopener">${sources[s][0]}</a>`).join('')}</span></p></li>`, joins = k => k.id === 'doubleuni' || k.id === 'fg';
+  $('#tests').innerHTML = `<h3>${w('hooks')}</h3><ul>${knots.filter(k => !joins(k)).map(row).join('')}</ul><h3>${w('joins')}</h3><ul>${knots.filter(joins).map(row).join('')}</ul>`; $('#also').href = sources.steps[1]; drawStory();
 }
+
+// The line beside the story is measured from the paragraphs, and drawn when the story comes into view.
+function drawStory() { const box = $('#story'); if (!box.offsetHeight) return; const link = box.querySelector('a'); storyLine($('#storyLine'), [...$('#storyText').children].map(p => p.offsetTop + 12), link.offsetTop + 22); }
+new IntersectionObserver(([e]) => $('#story').classList.toggle('in', e.isIntersecting), { threshold: .35 }).observe($('#story')); addEventListener('resize', drawStory); document.fonts.ready.then(drawStory);
 
 let now = -1, step = 0, steps = [], ticket = 0, shown = '';
 const CLOSE = { clinch: [.5, 4.6], palomar: [.6, 4.8], uni: [.6, 4.8], surgeon: [-.4, 6.2, 0, .5], snell: [-1, 5.2], doubleuni: [0, 5], fg: [.2, 5.4] };
@@ -45,7 +51,7 @@ async function openStep(i, s = 0, { jump = false } = {}) {
   if (id !== ticket) return; const same = now === i && steps.length;
   if (!same) { const keep = Math.max(0, now) === Math.max(0, i) && steps.length; if (!keep) scene.load(k, raw); steps = build(k, raw.marks); steps.forEach((q, n) => { if (q.at === undefined && q.frame === undefined || q.at === null) { let p = n - 1; q.at = scene.place(steps[p]); } }); now = i; ground(cover ? COVER : k.ground); }
   const back = same && s < step; step = Math.max(0, Math.min(s < 0 ? steps.length + s : s, steps.length - 1));
-  document.body.classList.toggle('cover', cover); $('#lesson').hidden = cover; boxes();
+  document.body.classList.toggle('cover', cover); if (cover) drawStory(); $('#lesson').hidden = cover; boxes();
   scene.go(steps[step], { jump: jump || !same, back }); if (!cover) write(k, back); rail(); hash(cover ? '' : k.id); knots[i + 1] && fetchKnot(knots[i + 1].id).catch(() => {});
 }
 function write(k) {
@@ -85,7 +91,9 @@ $('#lang').onclick = e => { const b = e.target.closest('button'); if (!b || b.da
 const cover = $('#cover'), glide = top => cover.scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' });
 $('#toStory').onclick = () => { glide($('#story').offsetTop); $('#storyTitle').focus({ preventScroll: true }); };
 const how = $('dialog');
-document.addEventListener('click', e => { const b = e.target.closest('button.how'); if (!b) return; document.querySelectorAll('#tests .here').forEach(x => x.classList.remove('here')); how.showModal(); how.scrollTop = 0; const row = b.dataset.knot && $('#test-' + b.dataset.knot); if (row) row.classList.add('here'); });
+document.addEventListener('click', e => { const b = e.target.closest('button.how'); if (!b) return; document.querySelectorAll('#tests .here').forEach(x => x.classList.remove('here')); how.style.setProperty('--tone', b.dataset.knot ? knots[now].ground : COVER); how.showModal(); how.scrollTop = 0; pull(); const row = b.dataset.knot && $('#test-' + b.dataset.knot); if (row) row.classList.add('here'); });
+const pull = () => pullTest($('#pull'), { alone: w('alone'), knotted: w('knotted'), kg: n => w('kg', n) }, on => $('#result').classList.toggle('on', on), calm.matches);
+$('#pullAgain').onclick = pull; how.onclose = stopPull;
 $('#close').onclick = () => how.close(); how.onclick = e => { if (e.target === how) how.close(); };
 addEventListener('keydown', e => {
   if (how.open) return; if (now < 0 && cover.scrollTop > 40 && (e.key === 'ArrowUp' || e.key === 'PageUp')) { glide(0); return e.preventDefault(); }

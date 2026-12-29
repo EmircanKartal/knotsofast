@@ -36,6 +36,7 @@
   <section id="story" aria-labelledby="storyTitle">
     <h2 id="storyTitle" tabindex="-1" data-w="storyTitle"></h2>
     <div id="storyText"></div>
+    <svg id="storyLine" aria-hidden="true"></svg>
     <a href="https://github.com/EmircanKartal/knotsofast" target="_blank" rel="noopener" data-w="code"></a>
   </section>
 </main>
@@ -53,9 +54,12 @@
 <dialog id="how" aria-labelledby="howTitle">
   <div class="sheet">
     <div class="top"><button type="button" id="close" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-    <h2 id="howTitle" data-w="howTitle"></h2>
-    <p data-w="howText"></p>
-    <div class="pull"><span data-w="alone"></span><i style="--w:1"></i><b id="kg10"></b><span data-w="knotted"></span><i class="tied" style="--w:.8"></i><b id="kg8"></b><p><strong data-w="result"></strong> <span data-w="example"></span></p></div>
+    <div class="hero">
+      <h2 id="howTitle" data-w="howTitle"></h2>
+      <p data-w="howText"></p>
+      <svg id="pull" aria-hidden="true"></svg>
+      <div id="result"><strong data-w="result"></strong><p data-w="resultText"></p><button type="button" id="pullAgain" data-w="again"></button></div>
+    </div>
     <div id="tests"></div>
     <p class="fair" data-w="fair"></p>
     <p class="fair"><span data-w="also"></span> <a id="also" target="_blank" rel="noopener">fishing.info</a></p>
