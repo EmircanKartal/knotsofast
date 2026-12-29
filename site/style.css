@@ -18,10 +18,9 @@ header button { pointer-events: auto; min-height: 44px; padding: 0 18px; border-
 #crumb { font-weight: 600; }
 .cover #home, body:not(.cover) #brand { display: none; }
 #brand { font-weight: 700; font-size: 22px; letter-spacing: -.04em; }
-#lang { pointer-events: auto; margin-inline-start: auto; display: grid; grid-template-columns: 1fr 1fr; position: relative; border: 2px solid var(--ink); border-radius: 24px; padding: 2px; }
-#lang::before { content: ''; position: absolute; inset: 2px 50% 2px 2px; border-radius: 20px; background: var(--ink); transition: transform .5s var(--out); }
-#lang:has([data-lang="en"][aria-pressed="true"])::before { transform: translateX(100%); }
-header #lang button { position: relative; min-height: 40px; min-width: 54px; padding: 0 10px; background: none; color: var(--ink); font-size: 15px; transition: color .3s; } header #lang button[aria-pressed="true"] { color: #fff; }
+#lang { pointer-events: auto; margin-inline-start: auto; margin-inline-end: -8px; display: flex; align-items: center; }
+header #lang button { min-height: 44px; padding: 0 8px; background: none; color: var(--ink); font-size: 14px; font-weight: 500; opacity: .62; transition: opacity .3s; } header #lang button[aria-pressed="true"] { font-weight: 700; opacity: 1; }
+#lang button + button::before { content: ''; display: inline-block; width: 1px; height: 12px; margin-inline: -8px 8px; background: var(--ink); opacity: .4; vertical-align: -1px; }
 
 /* All knots */
 #cover { position: fixed; z-index: 2; left: 0; top: 0; bottom: 0; width: min(660px, 56vw); padding: 0 24px 110px var(--side); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(transparent 58px, #000 84px); }
@@ -69,12 +68,13 @@ nav button { min-height: 52px; } #prev, #next { width: 52px; border-radius: 50%;
 #next { background: var(--ink); color: #fff; } #prev:disabled { opacity: .3; cursor: default; }
 nav svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #count { margin-inline-start: 8px; font-weight: 600; font-variant-numeric: tabular-nums; } #again { padding: 0 12px; text-decoration: underline; text-underline-offset: 4px; }
-/* The marker stretches towards the new step first and then lets go of the old one. */
-#rail { --p: 18px; --s: 0; --n: 9; position: fixed; z-index: 2; right: clamp(12px, 2.4vw, 36px); top: 50%; width: 8px; height: calc(var(--n) * var(--p)); transform: translateY(-50%); transition: height .6s var(--out), opacity .4s; }
+/* The steps sit on a small wheel. One number, --at, turns it: the marker keeps its size, and dots further away are smaller and closer together. */
+@property --at { syntax: '<number>'; inherits: true; initial-value: 0; }
+#rail { --n: 9; --mid: calc((var(--at) - (var(--n) - 1) / 2) * 10px); position: fixed; z-index: 2; right: clamp(14px, 2.4vw, 36px); top: 50%; width: 9px; height: 0; transition: --at .6s cubic-bezier(.3, .8, .25, 1), opacity .4s; }
 #rail.off { opacity: 0; }
-#rail i { position: absolute; left: 0; top: calc(var(--i) * var(--p) + 5px); width: 8px; height: 8px; border-radius: 4px; background: var(--ink); opacity: .25; transition: opacity .5s; } #rail i.done { opacity: .6; }
-#rail b { position: absolute; z-index: 1; left: 0; width: 8px; border-radius: 4px; background: var(--ink); top: calc(var(--s) * var(--p) - 2px); bottom: calc((var(--n) - 1 - var(--s)) * var(--p) - 2px); --lead: .45s cubic-bezier(.3, 1, .4, 1); --tail: .6s .12s cubic-bezier(.5, 0, .15, 1); transition: bottom var(--lead), top var(--tail); }
-#rail.up b { transition: top var(--lead), bottom var(--tail); }
+#rail i, #rail b { position: absolute; left: 0; width: 9px; border-radius: 5px; background: var(--ink); }
+#rail i { --turn: calc((var(--i) - var(--at)) * .17rad); height: 9px; top: -4.5px; opacity: calc(.2 + .3 * cos(var(--turn))); transform: translateY(calc(var(--mid) + 118px * sin(var(--turn)))) scale(calc(.4 + .55 * cos(var(--turn)))); }
+#rail b { height: 22px; top: -11px; transform: translateY(var(--mid)); }
 .roll { display: inline-grid; overflow: clip; vertical-align: bottom; } .roll b { grid-area: 1 / 1; font-weight: inherit; }
 
 /* How the strength is measured */

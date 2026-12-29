@@ -21,7 +21,7 @@ export const ui = {
   tr: {
     title: 'KnotSoFast: 3D balıkçı düğümleri', levels: ['', 'Başlangıç', 'Orta', 'Uzman'], range: (a, b) => a === b ? `%${a}` : `%${a}–${b}`,
     home: 'Tüm düğümler', h1: 'Balıkçı düğümü atmayı öğren', intro: 'Birini seç ya da en kolayından başla. Ok tuşlarıyla, kaydırarak ya da parmağınla ilerle.',
-    how: 'Sağlamlık nasıl ölçülüyor', story: 'Bu sitenin hikâyesi', start: 'En kolayından başla', again: 'Tekrar izle', prev: 'Önceki adım', next: 'Sonraki adım', steps: 'Adımlar', language: 'Dil', close: 'Kapat',
+    how: 'Sağlamlık nasıl ölçülüyor', story: 'Bu site nasıl ortaya çıktı?', start: 'En kolayından başla', again: 'Tekrar izle', prev: 'Önceki adım', next: 'Sonraki adım', steps: 'Adımlar', language: 'Dil', close: 'Kapat',
     tagEnd: 'Serbest uç', tagMain: 'Ana misina', tagFold: 'Kıvrım', tagLead: 'Lider',
     kept: 'misina gücü korunuyor', guess: 'misina gücü korunuyor (tahmini)', gauge: 'Sağlamlık göstergesi', ask: 'Bu nasıl ölçülüyor?',
     count: n => `${n} adım`, step: (i, n) => `Adım ${i} / ${n}`, nextKnot: k => `Sıradaki: ${k}`, last: 'Bu sonuncusuydu',
@@ -31,8 +31,8 @@ export const ui = {
     alone: 'Düğümsüz', knotted: 'Düğümlü', kg: n => `${n} kg`, result: '%80 kaldı', example: 'Yuvarlak sayılarla bir örnek.',
     hooks: 'İğne ve ilmek düğümleri', joins: 'İki misinayı birleştirenler',
     fair: 'İki grup farklı şekilde test edildi, bu yüzden düğümleri yalnızca kendi grubu içinde karşılaştır. Senin sonucun misinana ve düğümü ne kadar düzgün attığına bağlı.', also: 'Sarım sayıları ve kullanım yerleri şuradan kontrol edildi:',
-    storyTitle: 'Bu sitenin hikâyesi',
-    storyText: ['Balığa çıkmak için düğüm atmayı gerçekten bilen biri gerekir. Bizim için o kişi, komşunun çocuğu.', 'Küçükken ona biz bakardık. 10 yaşında dedesiyle balığa çıkmaya başladı, şimdi balığın ustası oldu ve her şeyi bize o öğretiyor.', 'Ama her zaman yanımızda olamıyor. Ben de KnotSoFast’i sırf keyfine yaptım: canımız balık çektiğinde o gelemese de çıkabilelim diye.'],
+    storyTitle: 'Bu site nasıl ortaya çıktı?',
+    storyText: ['Balığa çıkmak için düğüm atmayı gerçekten bilen biri gerekir. Bizim için o kişi bir komşu çocuğuydu.', 'Küçükken ona biz bakardık. 10 yaşında dedesiyle balığa çıkmaya başladı ve şimdi balıkçılıkta uzman oldu. Her şeyi bize o öğretiyor.', 'Ama her zaman yanımızda olamıyor. knot so fast projesine de bu yüzden başladım: o uygun olamadığında da balığa gidebilelim diye.'],
     code: 'Kodu GitHub’da gör',
   },
 };
@@ -48,7 +48,7 @@ export const tests = {
   fg: { en: 'Braid to a leader, best entries in two line sizes', tr: 'İp misinadan lidere, iki kalınlıkta en iyi sonuçlar', from: ['igfa', 'igfa2'] },
 };
 
-const wet = ['Düğümü ıslat', 'Suya batır ya da tükürükle ıslat. Kuru düğüm sıkışırken ısınır, ısı da misinayı zayıflatır.'];
+const wet = ['Düğümü ıslat', 'Sıkmadan önce suya batır. Kuru düğüm sıkışırken ısınır, ısı da misinayı zayıflatır.'];
 export const turkish = {
   clinch: {
     name: 'Improved Clinch', use: 'Misinayı iğneye, sahteye ya da fırdöndüye bağlar. Çoğu kişi önce bunu öğrenir.',
