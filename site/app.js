@@ -33,7 +33,7 @@ function speak(to) {
 
 // The line beside the story is measured from the paragraphs, and drawn when the story comes into view.
 function drawStory() { const box = $('#story'); if (!box.offsetHeight) return; const link = box.querySelector('a'); storyLine($('#storyLine'), [...$('#storyText').children].map(p => p.offsetTop + 12), link.offsetTop + 22); }
-new IntersectionObserver(([e]) => $('#story').classList.toggle('in', e.isIntersecting), { threshold: .35 }).observe($('#story')); addEventListener('resize', drawStory); document.fonts.ready.then(drawStory);
+new IntersectionObserver(([e], me) => { if (e.isIntersecting) { $('#story').classList.add('in'); me.disconnect(); } }, { threshold: .2 }).observe($('#story')); // once, so that nothing moves again on the way back addEventListener('resize', drawStory); document.fonts.ready.then(drawStory);
 
 // The welcome screen has three parts: the hello, the list and the story. In the list one knot is always chosen.
 // It opens to say what it is, and the knot on the right and the colour follow it.
@@ -42,15 +42,17 @@ function mark() {
   const list = $('#list'), rows = [...list.querySelectorAll('button')]; rows.forEach((b, i) => b.setAttribute('aria-current', i === pick)); if (!list.offsetHeight) return;
   const row = rows[pick], head = row.firstChild.offsetHeight; $('#light').style.cssText = `height:${head + row.querySelector('.more > span').scrollHeight}px;transform:translateY(${pick * head}px)`;
 }
-const tint = () => zone === 2 ? STORY : zone ? knots[pick].ground : COVER;
-// On a phone the knot belongs to the first screen: it scrolls away with the words, and the list gets the whole height.
-function slide() { const y = small.matches && now < 0 ? Math.max(0, cover.scrollTop) : 0; away = y > edge + 40; const s = $('#world').style; s.transform = y ? `translateY(${-Math.min(y, innerHeight)}px)` : ''; s.setProperty('--lift', `${y}px`); s.setProperty('--top', Math.max(0, 1 - y / 60)); }
-function look() { slide(); if (now >= 0) return; const y = cover.scrollTop + cover.clientHeight / 2, z = $('#story').offsetTop <= y ? 2 : $('#pick').offsetTop <= y ? 1 : 0; if (z === 1) bound = false; if (z === zone) return; zone = z; count(); boxes(); if (steps.length) ground(tint()); }
+// On a phone the knot belongs to the first screen, so it lives inside the page there and scrolls with the words. In a lesson it goes back behind everything.
+function slide() {
+  const world = $('#world'), inside = small.matches && now < 0; if (inside !== (world.parentNode === cover)) (inside ? cover : document.body).prepend(world);
+  const y = inside ? cover.scrollTop : 0; away = y > edge + 20; document.body.classList.toggle('slid', y > 6);
+}
+function look() { slide(); if (now >= 0) return; const y = cover.scrollTop + cover.clientHeight / 2, z = $('#story').offsetTop <= y ? 2 : $('#pick').offsetTop <= y ? 1 : 0; if (z === 1) bound = false; if (z === zone) return; zone = z; count(); boxes(); }
 // Keys and taps can choose a row that is still hidden behind the lower edge.
 function reveal() { const head = $('#list b').offsetHeight, top = $('#list').offsetTop + pick * head, low = top + parseFloat($('#light').style.height) + 130 - cover.clientHeight; if (low > cover.scrollTop) glide(low); else if (top - 120 < cover.scrollTop) glide(Math.max($('#pick').offsetTop, top - 120)); }
 async function choose(i, show) {
-  if (i === pick || !knots[i]) return; pick = i; mark(); count(); if (show) reveal(); const id = ++calling, k = knots[i], raw = await fetchKnot(k.id).catch(() => 0); if (!raw || id !== calling || now >= 0) return;
-  scene.load(k, raw); loaded = k.id; steps = build(k, raw.marks); step = 0; ground(tint()); if (!calm.matches) scene.at(1.4); scene.go({ ...steps[0], slow: 1.2 });
+  if (i === pick || !knots[i]) return; pick = i; mark(); count(); ground(knots[i].ground); if (show) reveal(); const id = ++calling, k = knots[i]; if (away) return; const raw = await fetchKnot(k.id).catch(() => 0); if (!raw || id !== calling || now >= 0) return;
+  scene.load(k, raw); loaded = k.id; steps = build(k, raw.marks); step = 0; if (!calm.matches) scene.at(1.4); scene.go({ ...steps[0], slow: 1.2 });
 }
 
 var now = -1, step = 0, steps = [], ticket = 0, shown = '';
@@ -60,21 +62,33 @@ function build(k, m) {
   const list = k.steps(m), dip = list.findIndex(q => q.wet);
   return [{ ...done, intro: true }, ...list.map((q, n) => ({ ...q, damp: n >= dip })), { ...done, end: true }];
 }
-// The logo's loop is blue and red on yellow, and white and blue on every other colour, where red would fade.
-function ropes(c) { const s = $('#brand').style, [from, onto] = c === COVER ? ['--blue', '--red'] : ['--white', '--blue']; s.setProperty('--from', `var(${from})`); s.setProperty('--onto', `var(${onto})`); }
-function ground(c) { if (c === shown) return; const [a, b] = $('#ground').children, top = b.dataset.top ? a : b, old = top === a ? b : a; old.style.zIndex = 0; top.style.cssText = `background:${c};z-index:1`; top.classList.remove('wipe'); void top.offsetWidth; if (shown) top.classList.add('wipe'); a.dataset.top = b.dataset.top = ''; top.dataset.top = '1'; shown = c; document.body.style.setProperty('--ground', c); ropes(c); $('meta[name=theme-color]').content = c; }
+// The colour behind everything. Between two knots it melts from one into the other. On the welcome screen it follows the scroll position,
+// so it changes exactly as fast as the page moves. It is mixed in OKLab, where the colours in between stay clean.
+const lab = hex => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), [l, m, s] = [.4122214708 * r + .5363325363 * g + .0514459929 * b, .2119034982 * r + .6806995451 * g + .1073969566 * b, .0883024619 * r + .2817188376 * g + .6299787005 * b].map(Math.cbrt); return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s]; };
+const rgb = ([L, a, b]) => { const [l, m, s] = [L + .3963377774 * a + .2158037573 * b, L - .1055613458 * a - .0638541728 * b, L - .0894841775 * a - 1.291485548 * b].map(v => v ** 3); return `rgb(${[4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(v => Math.round(255 * Math.min(1, Math.max(0, v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)))).join(' ')})`; };
+const blend = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), smooth = u => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, MELT = 900, HELLO = lab(COVER), TALE = lab(STORY);
+var from = HELLO, to = HELLO, base = HELLO, painted = HELLO, since = -MELT, shade = '', rest = 0;
+function ground(c) { const next = lab(c); if (next.every((v, i) => v === to[i]) && now < 0) return; from = now < 0 ? base : painted; to = next; since = performance.now(); }
+function paint(t) {
+  base = blend(from, to, calm.matches ? 1 : smooth((t - since) / MELT)); let c = base, sun = to === HELLO || to.every((v, i) => v === HELLO[i]);
+  if (now < 0) { const y = cover.scrollTop, H = cover.clientHeight, near = e => smooth((y - e.offsetTop) / (H * .7) + 1), a = near($('#pick')), b = near($('#story')); c = blend(blend(HELLO, base, a), TALE, b); sun = b < .5 && (a < .5 || sun); }
+  painted = c; const css = rgb(c); if (css === shade) return; shade = css; document.body.style.setProperty('--ground', css);
+  // The logo's loop is blue and red on yellow, and white and blue on every other colour, where red would fade.
+  const s = $('#brand').style; s.setProperty('--from', sun ? 'var(--blue)' : 'var(--white)'); s.setProperty('--onto', sun ? 'var(--red)' : 'var(--blue)');
+  clearTimeout(rest); rest = setTimeout(() => { $('meta[name=theme-color]').content = css; }, 160); // the browser's own bar follows once the colour rests
+}
 function boxes() {
-  const cover = now < 0; if (small.matches) { // on a phone the knot gets all the room above the words
-    const H = innerHeight, hello = $('h1').getBoundingClientRect().top + $('#cover').scrollTop - 14, end = cover ? hello : $('#lesson').offsetTop + 6, top = 40; edge = end; document.body.style.setProperty('--edge', `${Math.round(end)}px`); slide();
+  slide();  const cover = now < 0; if (small.matches) { // on a phone the knot gets all the room above the words
+    const H = innerHeight, hello = $('h1').getBoundingClientRect().top + $('#cover').scrollTop - 14, end = cover ? hello : $('#lesson').offsetTop + 6, top = cover ? 40 : 64; edge = end; document.body.style.setProperty('--edge', `${Math.round(end)}px`);
     return scene.setBox({ x: cover && hello < H * .4 ? .63 : .5, y: (top + end) / 2 / H, w: .96, h: Math.max(.16, (end - top) / H) });
   }
-  slide(); scene.setBox({ x: cover ? .77 : .68, y: .5, w: cover ? .4 : .56, h: .92 });
+  scene.setBox({ x: cover ? .77 : .68, y: .5, w: cover ? .4 : .56, h: .92 });
 }
 async function openStep(i, s = 0, { jump = false } = {}) {
   const id = ++ticket, cover = i < 0, k = knots[cover ? pick : i]; let raw; if (!cover) pick = i;
   try { raw = await fetchKnot(k.id); } catch { if (id === ticket) { document.body.classList.remove('cover'); $('#lesson').hidden = false; $('#lesson').innerHTML = `<h2>${w('failed')}</h2><p>${w('retry')}</p>`; } return; }
   if (id !== ticket) return; const same = now === i && steps.length;
-  if (!same) { if (loaded !== k.id) { scene.load(k, raw); loaded = k.id; } const home = cover && now >= 0; steps = build(k, raw.marks); steps.forEach((q, n) => { if (q.at === undefined && q.frame === undefined || q.at === null) { let p = n - 1; q.at = scene.place(steps[p]); } }); now = i; document.body.classList.toggle('cover', cover); if (home) { $('#cover').scrollTop = $('#pick').offsetTop; look(); } ground(cover ? tint() : k.ground); }
+  if (!same) { if (loaded !== k.id) { scene.load(k, raw); loaded = k.id; } const home = cover && now >= 0; steps = build(k, raw.marks); steps.forEach((q, n) => { if (q.at === undefined && q.frame === undefined || q.at === null) { let p = n - 1; q.at = scene.place(steps[p]); } }); now = i; document.body.classList.toggle('cover', cover); if (home) { $('#cover').scrollTop = $('#pick').offsetTop; look(); } ground(k.ground); }
   const back = same && s < step; step = Math.max(0, Math.min(s < 0 ? steps.length + s : s, steps.length - 1));
   document.body.classList.toggle('cover', cover); if (cover) { titles(); drawStory(); mark(); } $('#lesson').hidden = cover; const hid = away; boxes(); if (hid && !cover && !calm.matches) $('#world').animate([{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16, 1, .3, 1)' });
   scene.go(steps[step], { jump: jump || !same, back }); if (!cover) { write(k); boxes(); } rail(); hash(cover ? '' : k.id); (cover ? knots : knots.slice(i + 1, i + 2)).forEach(k => fetchKnot(k.id).catch(() => {}));
@@ -92,7 +106,7 @@ function write(k) {
   box.innerHTML = q.intro ? `${level(k.level)}<h2>${t.name}</h2><p>${t.use}</p><p class="aka">${needs[k.id][lang][1]}</p>${dial(k)}`
     : q.end ? `<h2>${w('done', t.name)}</h2><p>${w('compare')}</p>${dial(k)}<p class="proof">${t.proof}</p>`
     : `<h2>${title}</h2><p>${text}</p>`;
-  titles(); $('#crumb').textContent = q.intro || q.end ? '' : t.name; $('#again').hidden = !!(q.intro || q.end);
+  titles(); $('#crumb').textContent = t.name; $('#again').hidden = !!(q.intro || q.end);
 }
 // The step number rolls over like a counter, and the wheel of dots turns to its new place.
 var counted = 0;
@@ -153,8 +167,6 @@ canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.client
 canvas.addEventListener('pointermove', e => { if (!grab) return; scene.drag(e.clientX - grab.x, grab.touch ? 0 : e.clientY - grab.y); grab.x = e.clientX; grab.y = e.clientY; });
 canvas.addEventListener('pointerup', e => { if (!grab) return; const dx = e.clientX - grab.x0, dy = e.clientY - grab.y0; if (grab.touch && Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.3) (dy < 0 ? forward : backward)(); grab = null; });
 canvas.addEventListener('pointercancel', () => { grab = null; });
-// On a phone the words lie over the knot of the first screen: a finger moving up scrolls, and one moving sideways turns the knot.
-let held = null; cover.addEventListener('pointerdown', e => { held = small.matches && !zone && e.clientY < edge ? e.clientX : null; }); cover.addEventListener('pointermove', e => { if (held === null) return; scene.drag(e.clientX - held, 0); held = e.clientX; }); for (const end of ['pointerup', 'pointercancel', 'pointerleave']) cover.addEventListener(end, () => { held = null; });
 for (const own of ['wheel', 'touchmove']) cover.addEventListener(own, () => { bound = false; }, { passive: true });
 small.addEventListener('change', boxes); addEventListener('resize', boxes); document.fonts.ready.then(boxes);
 addEventListener('hashchange', () => { const i = knots.findIndex(k => '#' + k.id === location.hash); if (i !== now) open(i); });
@@ -169,7 +181,7 @@ function names() {
   label(tags.lead, k?.id === 'doubleuni' ? [.13, -e.h * .36, 0] : [0, e.y - e.h * .3, 0], on && q.both && (k.id === 'fg' || k.id === 'doubleuni'), 20);
 }
 let prev = performance.now();
-function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - prev) / 1000); prev = t; if (!away) scene.frame(dt); names(); }
+function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - prev) / 1000); prev = t; if (steps.length) paint(performance.now()); if (!away) scene.frame(dt); names(); }
 requestAnimationFrame(loop);
 window.guide = { open, scene, get state() { return { now, step, n: steps.length, zone }; } };
 speak(lang);
