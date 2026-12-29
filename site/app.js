@@ -122,7 +122,7 @@ const pull = () => pullTest($('#pull'), { alone: w('alone'), knotted: w('knotted
 $('#pullAgain').onclick = pull; how.onclose = stopPull;
 $('#close').onclick = () => how.close(); how.onclick = e => { if (e.target === how) how.close(); };
 addEventListener('keydown', e => {
-  if (how.open) return; if (e.key === 'Enter' && now < 0 && zone === 1 && !e.target.closest('button, a')) { open(pick); return e.preventDefault(); }
+  if (how.open) return; look(); if (e.key === 'Enter' && now < 0 && zone === 1 && !e.target.closest('button, a')) { open(pick); return e.preventDefault(); }
   if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key;
   if (k === 'ArrowDown' || k === 'PageDown') forward(); else if (k === 'ArrowUp' || k === 'PageUp') backward();
   else if (k === 'ArrowRight') open(Math.min(knots.length - 1, now + 1)); else if (k === 'ArrowLeft') open(Math.max(-1, now - 1)); else if (k === 'Escape') open(-1); else if (k === 'r') again(); else return;

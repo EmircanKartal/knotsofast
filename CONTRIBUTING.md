@@ -18,12 +18,6 @@ For a new knot or a big change, open an issue first so nobody does the work twic
 
 ```sh
 npm install --no-save playwright && npx playwright install chromium
-python3 -m http.server 4700 --directory site
-```
-
-Then, in a second window:
-
-```sh
 node tools/check.mjs
 ```
 
