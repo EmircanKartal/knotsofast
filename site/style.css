@@ -113,6 +113,7 @@ dialog[open] { animation: pop .6s var(--out); } dialog::backdrop { background: r
 @media (min-aspect-ratio: 1/1) and (max-width: 1100px) and (min-aspect-ratio: 1/1) { #list button { grid-template-columns: 1fr 118px 84px; } #list .bar { display: none; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 700px) { h1 { font-size: 42px; } #first { padding-top: 78px; } .intro { margin: 6px 0 10px; max-width: none; } #list button { min-height: 42px; } .links { margin-top: 4px; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 470px) { #lesson h2 { font-size: 32px; } #lesson { top: 47%; } header { padding-block: 10px; } nav { bottom: 10px; } .intro { display: none; } h1 { font-size: 32px; } }
+@media (max-width: 380px) { #list button { grid-template-columns: 1fr auto 74px; } #list .level span { display: none; } }
 @media (max-width: 640px) { .sheet { padding: 0 22px 26px; } .top { margin-inline: -22px; } dialog { border-radius: 22px; } .pull { padding: 18px; grid-template-columns: auto 1fr 50px; gap: 10px 12px; font-size: 16px; } #tests li { grid-template-columns: 1fr auto; } #tests li p { grid-column: 1 / -1; } }
 @media (min-aspect-ratio: 1/1) and (max-height: 640px) { h1 { font-size: 34px; } #list button { min-height: 40px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
