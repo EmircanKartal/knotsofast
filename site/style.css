@@ -47,7 +47,7 @@ h1 span { display: inline-block; animation: word .9s calc(var(--i) * 80ms + .1s)
 /* Pointing at a row brings it into focus: the others step back, and a deeper tone of the ground, without edges, drifts over to it. */
 @property --x { syntax: '<length>'; inherits: true; initial-value: 200px; }
 #list { position: relative; isolation: isolate; max-width: 640px; }
-#light { --x: 200px; position: absolute; z-index: -1; left: -60px; right: -20px; top: 0; pointer-events: none; transition: transform .9s var(--out), height .9s var(--out), --x .9s var(--out); }
+#light { --x: 200px; will-change: transform, opacity; position: absolute; z-index: -1; left: -60px; right: -20px; top: 0; pointer-events: none; transition: transform .9s var(--out), height .9s var(--out), --x .9s var(--out); }
 #light::before { content: ''; position: absolute; inset: -46px 0; background: radial-gradient(360px 50% at calc(var(--x) + 60px) 50%, rgb(var(--deep) / .75), rgb(var(--deep) / .55) 30%, rgb(var(--deep) / .2) 65%, rgb(var(--deep) / 0)); }
 #list button { width: 100%; display: block; padding: 0; text-align: start; animation: row .7s calc(var(--i) * 60ms + .1s) cubic-bezier(.22, 1, .36, 1) backwards; } @keyframes row { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } 60% { filter: blur(0); } }
 #list b { display: flex; align-items: center; height: clamp(44px, 7vh, 68px); font-size: clamp(26px, 2.8vw, 42px); font-weight: 700; letter-spacing: -.045em; line-height: 1; white-space: nowrap; opacity: .52; transition: opacity .5s; }
@@ -66,7 +66,7 @@ h1 span { display: inline-block; animation: word .9s calc(var(--i) * 80ms + .1s)
 #story { min-height: 100%; padding: 120px 0 40px; position: relative; } #story h2 { font-size: clamp(36px, 4.4vw, 64px); outline: none; margin-bottom: 34px; }
 #storyText, #story a { margin-inline-start: 66px; } #story p { max-width: 30ch; margin-bottom: 30px; font-size: clamp(20px, 1.8vw, 27px); line-height: 1.36; letter-spacing: -.015em; } #story p:first-child { font-weight: 650; }
 #story a { color: inherit; font-weight: 600; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 4px; }
-#storyLine { position: absolute; left: 0; top: 0; width: 48px; overflow: visible; fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } #storyLine .line { stroke: var(--blue); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.6s cubic-bezier(.4, 0, .2, 1); } #storyLine .hook, #storyLine .eye { stroke: var(--ink); stroke-width: 4.5; opacity: 0; transition: opacity .4s 2.1s; }
+#storyLine { will-change: transform; position: absolute; left: 0; top: 0; width: 48px; overflow: visible; fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } #storyLine .line { stroke: var(--blue); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.6s cubic-bezier(.4, 0, .2, 1); } #storyLine .hook, #storyLine .eye { stroke: var(--ink); stroke-width: 4.5; opacity: 0; transition: opacity .4s 2.1s; }
 #story.in .line { stroke-dashoffset: 0; } #story.in .hook, #story.in .eye { opacity: 1; }
 #story p { opacity: 0; transition: opacity .8s; } #story.in p { opacity: 1; } #story.in p:nth-child(2) { transition-delay: .3s; } #story.in p:nth-child(3) { transition-delay: .6s; }
 
@@ -133,22 +133,25 @@ dialog[open] { animation: pop .6s var(--out); } dialog::backdrop { background: r
   #lesson::before { content: ''; position: absolute; z-index: -1; inset: -56px -20px -100px; background: linear-gradient(transparent, var(--ground) 52px); animation: none; }
   body { font-size: 17px; }
   header { padding: 14px 18px; } #brand svg { height: 50px; margin-block: -5px; } header #home, #crumb { font-size: 15px; } header { gap: 14px; } body:not(.cover) #git { display: none; }
-  /* The page scrolls without a mask, because phones redraw a mask on every frame. The top and the bottom fade into the plain ground instead. */
-  header::before, .cover nav::before { content: ''; position: absolute; z-index: -1; pointer-events: none; }
-  header::before { inset: -20px 0 auto; height: 106px; background: linear-gradient(var(--ground) 82px, transparent); will-change: opacity; opacity: 0; transition: opacity .3s; } .slid header::before, body:not(.cover) header::before { opacity: 1; }
-  .cover nav::before { inset: -46px -20px -20px; background: linear-gradient(transparent, var(--ground) 40px); }
+  /* The top and the bottom fade into the plain ground. Each is one plain box, which a phone recolours without drawing, and a thin soft strip. A mask here would be drawn again for every new colour.
+     The lower box goes on far below the window: the browser inside some apps shows more of the page than it says. */
+  header::before, header::after, .cover nav::before, .cover nav::after { content: ''; position: absolute; z-index: -1; pointer-events: none; will-change: transform, opacity; background: var(--ground); }
+  header::before { inset: -20px 0 auto; height: 82px; } header::after { inset: 62px 0 auto; height: 24px; background: linear-gradient(var(--ground), transparent); }
+  header::before, header::after { opacity: 0; transition: opacity .3s; } .slid header::before, .slid header::after, body:not(.cover) header::before, body:not(.cover) header::after { opacity: .996; } /* not quite 1: behind a fully solid box Chrome leaves out part of the 3D picture, and it can pick the wrong part */
+  .cover nav::before { inset: -6px -20px -60vh; opacity: .996; } .cover nav::after { inset: -46px -20px auto; height: 40px; background: linear-gradient(transparent, var(--ground)); }
   /* Tide and ripple: these soft edges are cut out of the same picture as the ground. */
   .waves header::before, .waves nav::before, .waves #lesson::before { background: var(--wash, none) var(--wash-at, 0 0) / 100vw 100lvh no-repeat var(--ground); mask-image: linear-gradient(var(--soft)); }
+  .waves header::after, .waves nav::after { display: none; } .waves header::before { height: 106px; } .waves.cover nav::before { inset: -46px -20px -60vh; }
   .waves header::before { --soft: #000 82px, transparent; } .waves nav::before { --soft: transparent, #000 40px; } .waves #lesson::before { --soft: transparent, #000 52px; }
   #lesson { left: 20px; right: 20px; top: auto; bottom: 96px; width: auto; transform: none; min-height: 158px; }
   #lesson h2 { font-size: clamp(34px, 9.4vw, 60px); } #lesson p { font-size: 18px; margin-top: 10px; max-width: 44ch; } #lesson .proof { font-size: 15px; margin-top: 8px; max-width: 56ch; line-height: 1.35; } #lesson .how { pointer-events: auto; margin-top: 10px; }
 #lesson .level { font-size: 16px; margin-bottom: 8px; }
   .strength { margin-top: 12px; gap: 16px; } .dial { width: 124px; } .strength b { font-size: 32px; } .strength span { max-width: none; }
-  nav { left: 20px; right: 20px; bottom: 20px; } nav button { flex: none; } body:not(.cover) nav > * { white-space: nowrap; } #again { margin-inline-start: auto; }
+  nav { left: 20px; right: 20px; bottom: 20px; } nav button { flex: none; } #again { flex: none; white-space: nowrap; } #count { min-width: 0; line-height: 1.2; } #again { margin-inline-start: auto; }
   #rail { top: 36dvh; right: 12px; } /* beside the knot, never on the words */
   /* The welcome screen is an ordinary page. Its sizes come from svh and lvh, which stay the same while the browser's bars hide. */
   html:has(> .cover), .cover { height: auto; overflow: visible; overscroll-behavior: auto; } html:has(dialog[open]) { overflow: hidden; }
-  #sky, #world { height: 100lvh; bottom: auto; } #sky { background-size: 100vw 100lvh; }
+  #sky, #world { height: 100lvh; bottom: auto; } #sky { height: 150lvh; } #sky { background-size: 100vw 100lvh; }
   .cover #world { position: absolute; z-index: -1; touch-action: pan-y; }
   #floor { display: block; position: absolute; z-index: -1; left: 0; right: 0; top: calc(var(--edge) - 34px); height: 35px; background: linear-gradient(transparent, var(--ground)); pointer-events: none; } /* the knot ends where the words begin */
   #motion { display: grid; place-items: center; position: absolute; right: 18px; top: calc(var(--edge) - 58px); width: 46px; height: 46px; border: 2px solid var(--ink); border-radius: 50%; animation: motion .5s var(--out); } @keyframes motion { from { opacity: 0; transform: scale(.7); } }

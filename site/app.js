@@ -5,10 +5,10 @@ import { pullTest, stopPull, storyLine } from './draw.js';
 import { createScene } from './scene.js';
 const $ = s => document.querySelector(s), COVER = '#ffd84d', STORY = '#93d3f2';
 const scene = createScene($('#world')), files = {}, small = { get matches() { return innerWidth <= innerHeight; } }; // upright, the same question as in style.css. Safari's matchMedia can still give the old answer while a phone turns
-const fetchKnot = id => files[id] ??= fetch(`knots/${id}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete files[id]; throw e; });
+const fetchKnot = id => files[id] ??= fetch(`knots/${id}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).catch(e => { delete files[id]; throw e; }), readKnot = async id => { const f = await fetchKnot(id); return typeof f === 'string' ? JSON.parse(f) : f; }; // fetched early as plain text, and only worked out when it is shown
 
-// The language: English, unless this visitor chose Turkish before.
-let lang = 'en'; try { if (localStorage.getItem('lang') === 'tr') lang = 'tr'; } catch { /* storage may be off */ }
+// The language: the one this visitor chose with the switch, or else the phone's or computer's own: Turkish if that comes first, English for everybody else.
+let lang = /^tr\b/i.test(navigator.languages?.[0] ?? navigator.language) ? 'tr' : 'en'; try { const chosen = localStorage.getItem('language') ?? (localStorage.getItem('lang') === 'tr' ? 'tr' : null); if (chosen) lang = chosen === 'tr' ? 'tr' : 'en'; } catch { /* storage may be off */ }
 const w = (key, ...a) => { const v = ui[lang][key]; return typeof v === 'function' ? v(...a) : v; };
 const say = k => lang === 'tr' ? turkish[k.id] : k; // the name, use and proof of a knot
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,11 +21,11 @@ function dial(k) {
 }
 const bar = k => `<span class="bar"><i class="${k.guess ? 'guess' : ''}" style="left:${k.strength[0]}%;width:${k.strength[1] - k.strength[0]}%"></i></span>`;
 function speak(to) {
-  lang = to; document.documentElement.lang = to; document.title = w('title'); try { localStorage.setItem('lang', to); } catch { /* storage may be off */ }
+  lang = to; document.documentElement.lang = to; document.title = w('title');
   document.querySelectorAll('[data-w]').forEach(e => { e.textContent = w(e.dataset.w); }); document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', w(e.dataset.a)));
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === to));
   let i = 0; $('h1').innerHTML = w('h1').map(line => line.split(' ').map(x => `<span style="--i:${i++}">${x}</span>`).join(' ')).join(' <br>'); // always two lines
-  $('#list').innerHTML = '<i id="light"></i>' + knots.map((k, i) => { const [need, aka] = needs[k.id][to]; return `<button type="button" id="pick-${k.id}" data-i="${i}" style="--i:${i}"><b>${need}</b><span class="more"><span><strong>${say(k).name}</strong><span>${aka}</span><span class="facts">${level(k.level)}<span>${(k.guess ? '~' : '') + range(k)} ${w('short')}</span></span></span></span></button>`; }).join(''); shade = ''; mark(); if (!$('#motion').hidden) park(parked); // the light is new too, so it needs its colour again
+  $('#list').innerHTML = '<i id="light"></i>' + knots.map((k, i) => { const [need, aka] = needs[k.id][to]; return `<button type="button" id="pick-${k.id}" data-i="${i}" style="--i:${i}"><b>${need}</b><span class="more"><span><strong>${say(k).name}</strong><span>${aka}</span><span class="facts">${level(k.level)}<span>${(k.guess ? '~' : '') + range(k)} ${w('short')}</span></span></span></span></button>`; }).join(''); shade = glow = ''; mark(); if (!$('#motion').hidden) park(parked); // the light is new too, so it needs its colour again
   $('#storyText').innerHTML = w('storyText').map(t => `<p>${t}</p>`).join('');
   const row = k => `<li id="test-${k.id}"><b>${say(k).name}<em>${w('here')}</em></b>${bar(k)}<strong>${(k.guess ? '~' : '') + range(k)}</strong><p>${tests[k.id][to]}<span>${tests[k.id].from.map(s => `<a href="${sources[s][1]}" target="_blank" rel="noopener">${sources[s][0]}</a>`).join('')}</span></p></li>`, joins = k => k.id === 'doubleuni' || k.id === 'fg';
   $('#tests').innerHTML = `<h3>${w('hooks')}</h3><ul>${knots.filter(k => !joins(k)).map(row).join('')}</ul><h3>${w('joins')}</h3><ul>${knots.filter(joins).map(row).join('')}</ul>`; $('#also').href = sources.steps[1]; drawStory();
@@ -64,7 +64,7 @@ function look() { slide(); if (now >= 0) return; remember(); const y = scroller(
 // Keys and taps can choose a row that is still hidden behind the lower edge.
 function reveal() { const head = $('#list b').offsetHeight, top = $('#list').offsetTop + pick * head, low = top + parseFloat($('#light').style.height) + 130 - (small.matches ? innerHeight : cover.clientHeight), y = scroller().scrollTop; if (low > y) glide(low); else if (top - 120 < y) glide(Math.max($('#pick').offsetTop, top - 120)); }
 async function choose(i, show) {
-  if (i === pick || !knots[i]) return; pick = i; mark(); count(); ground(knots[i].ground); if (show) reveal(); const id = ++calling, k = knots[i]; if (away) return; const raw = await fetchKnot(k.id).catch(() => 0); if (!raw || id !== calling || now >= 0) return;
+  if (i === pick || !knots[i]) return; pick = i; mark(); count(); ground(knots[i].ground); if (show) reveal(); const id = ++calling, k = knots[i]; if (away) return; const raw = await readKnot(k.id).catch(() => 0); if (!raw || id !== calling || now >= 0) return;
   scene.load(k, raw); loaded = k.id; steps = build(k, raw.marks); step = 0; if (!calm.matches) scene.at(1.4); scene.go({ ...steps[0], slow: 1.2 });
 }
 
@@ -83,7 +83,7 @@ const rgb = ([L, a, b]) => { const [l, m, s] = [L + .3963377774 * a + .215803757
 // the one it is closest to, or the lilac of an evening sky if it has none of its own.
 const blend = (a, b, u) => { const c = a.map((v, i) => v + (b[i] - v) * u), full = ([, x, y]) => Math.hypot(x, y), lost = Math.max(0, full(a) + (full(b) - full(a)) * u - full(c)); if (!lost) return c;
   const x = (a[1] + b[1]) / 2, y = (a[2] + b[2]) / 2, own = Math.hypot(x, y), s = smooth((own - .015) / .03); c[0] = Math.min(Math.max(.95, a[0], b[0]), c[0] + .9 * lost); c[1] += lost * .6 * (own ? x / own * s : 0) + lost * .6 * .72 * (1 - s); c[2] += lost * .6 * (own ? y / own * s : 0) - lost * .6 * .69 * (1 - s); return c; }, smooth = u => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, MELT = 900, HELLO = lab(COVER), TALE = lab(STORY);
-const edges = [$('header'), $('nav'), $('#lesson')], sky = $('#sky').style, floor = $('#floor').style; let floored = '';
+const edges = [$('header'), $('nav'), $('#lesson')], sky = $('#sky').style, floor = $('#floor').style, tint = $('meta[name=theme-color]'); let floored = '', glow = '', barred = 0;
 var from = HELLO, to = HELLO, base = HELLO, painted = HELLO, since = -MELT, shade = '', rest = 0, seen = 0, tide = [{ at: 0, v: 0 }, { at: 0, v: 0 }]; // tide: how far the list's and the story's colour have come in
 // The colour follows the page like something on a soft spring: right behind a slow finger, but never faster than the eye likes when the page jumps.
 function follow(p, goal, dt) { const w = 8, d = p.at - goal, k = (p.v + w * d) * dt, e = Math.exp(-w * dt); p.at = goal + (d + k) * e; p.v = (p.v - w * k) * e; if (calm.matches || Math.abs(p.at - goal) + Math.abs(p.v) < .002) { p.at = goal; p.v = 0; } return p.at; }
@@ -102,10 +102,12 @@ function paint(t) {
   painted = c; const all = way === 'melt' ? '' : wash(t), css = rgb(way === 'melt' ? c : mix(under)); if (!away && floored !== css) floor.setProperty('--ground', floored = css); if (css + all === shade) return; shade = css + all;
   // Only the few parts that show the colour are told about it. Through the body, every element on the page would be worked out again on every frame.
   sky.backgroundColor = css; for (const e of edges) e.style.setProperty('--ground', css);
-  $('#light').style.setProperty('--deep', rgb([c[0] - .075, c[1] * 1.5, c[2] * 1.5]).slice(4, -1)); // the light behind the chosen row: the same colour, only deeper
+  // The light behind the chosen row has the row's own colour, only deeper. On the way to the story it fades, which costs a phone nothing. A new colour on every frame would mean drawing the list again and again.
+  const light = $('#light').style, deep = rgb([base[0] - .075, base[1] * 1.5, base[2] * 1.5]).slice(4, -1); if (deep !== glow) light.setProperty('--deep', glow = deep); light.opacity = now < 0 ? (1 - smooth(tide[1].at * 1.6)).toFixed(2) : 1;
   // The logo's loop is blue and red on yellow, and white and blue on every other colour, where red would fade.
   const s = $('#brand').style; s.setProperty('--from', sun ? 'var(--blue)' : 'var(--white)'); s.setProperty('--onto', sun ? 'var(--red)' : 'var(--blue)');
-  clearTimeout(rest); rest = setTimeout(() => { $('meta[name=theme-color]').content = document.body.style.backgroundColor = css; }, 300); // the browser's own bars, and what shows when the page is pulled, follow once the colour rests
+  // The browser's own bars change along with the page, ten times a second. What shows when the page is pulled follows once the colour rests.
+  if (t - barred > 100) { barred = t; tint.content = css; } clearTimeout(rest); rest = setTimeout(() => { tint.content = css; rest = setTimeout(() => { document.body.style.backgroundColor = css; }, 200); }, 100);
 }
 // The tide's and the ripple's layers, the newest on top. On phones the soft edges of the header, the words and the buttons show the same picture, shifted to where they are.
 function wash(t) {
@@ -123,7 +125,7 @@ function boxes() {
 }
 async function openStep(i, s = 0, { jump = false } = {}) {
   const id = ++ticket, cover = i < 0, k = knots[cover ? pick : i]; let raw; if (!cover) pick = i;
-  try { raw = await fetchKnot(k.id); } catch { if (id === ticket) { document.body.classList.remove('cover'); $('#lesson').hidden = false; $('#lesson').innerHTML = `<h2>${w('failed')}</h2><p>${w('retry')}</p>`; } return; }
+  try { raw = await readKnot(k.id); } catch { if (id === ticket) { document.body.classList.remove('cover'); $('#lesson').hidden = false; $('#lesson').innerHTML = `<h2>${w('failed')}</h2><p>${w('retry')}</p>`; } return; }
   if (id !== ticket) return; const same = now === i && steps.length;
   if (!same) { if (loaded !== k.id) { scene.load(k, raw); loaded = k.id; } const home = cover && now >= 0; steps = build(k, raw.marks); steps.forEach((q, n) => { if (q.at === undefined && q.frame === undefined || q.at === null) { let p = n - 1; q.at = scene.place(steps[p]); } }); now = i; document.body.classList.toggle('cover', cover); if (home) { scroller().scrollTop = $('#pick').offsetTop; look(); } ground(k.ground); }
   const back = same && s < step; step = Math.max(0, Math.min(s < 0 ? steps.length + s : s, steps.length - 1));
@@ -139,7 +141,10 @@ function fit(h) {
   h.style.cssText = 'white-space:nowrap;width:max-content'; const one = Math.floor(size * (room - 1) / h.offsetWidth * 10) / 10; if (lang === 'tr' && one >= size * (two ? .86 : .75)) { let s = one; do h.style.fontSize = `${s}px`; while (h.offsetWidth > room - 1 && (s -= .5) > 16); return; } // measured again, because some systems round the letters
   h.style.cssText = ''; if (two) return; h.style.cssText = `width:${room}px`; while (!fits() && now > 16) h.style.fontSize = `${now -= 1}px`;
 }
-const titles = () => { fit($('#lesson h2')); fit($('#storyTitle')); }; document.fonts.ready.then(titles);
+// The big title and the rows of the list never run over the edge, also with a bigger text size or if a browser translates the page anyway.
+function hold(boxes, room) { boxes.forEach(e => { e.style.fontSize = ''; }); const size = parseFloat(getComputedStyle(boxes[0]).fontSize), over = Math.max(...boxes.map(e => { const r = document.createRange(); r.selectNodeContents(e); return Math.max(e.scrollWidth, r.getBoundingClientRect().width) / room(e); })); if (over > 1) boxes.forEach(e => { e.style.fontSize = `${Math.floor(size / over * 10) / 10}px`; }); }
+const titles = () => { fit($('#lesson h2')); fit($('#storyTitle')); if (!cover.offsetHeight) return; hold([$('h1')], e => e.clientWidth); hold([...document.querySelectorAll('#list b')], e => e.clientWidth); };
+let retitled = 0; const words = new MutationObserver(() => { cancelAnimationFrame(retitled); retitled = requestAnimationFrame(titles); }); for (const q of ['h1', '#list', '#lesson', '#storyTitle']) words.observe($(q), { childList: true, characterData: true, subtree: true }); document.fonts.ready.then(titles);
 function write(k) {
   const q = steps[step], box = $('#lesson'), t = say(k), [title, text] = lang === 'tr' ? t.steps[step - 1] ?? [] : [q.title, q.text];
   box.innerHTML = q.intro ? `${level(k.level)}<h2>${t.name}</h2><p>${t.use}</p><p class="aka">${needs[k.id][lang][1]}</p>${dial(k)}`
@@ -177,7 +182,7 @@ list.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') retur
 list.addEventListener('pointerleave', () => clearTimeout(soon)); list.addEventListener('focusin', e => { if (e.target.matches('button:focus-visible')) choose(+e.target.dataset.i); });
 list.onclick = e => { const b = e.target.closest('button'); if (!b) return; clearTimeout(soon); const i = +b.dataset.i; finger && i !== pick ? choose(i, true) : open(i); };
 // The language switch, the story and the page about the strength tests.
-$('#lang').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.lang === lang) return; speak(b.dataset.lang); if (now >= 0) write(knots[now]); boxes(); counted = 0; count(); };
+$('#lang').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.lang === lang) return; speak(b.dataset.lang); try { localStorage.setItem('language', lang); } catch { /* storage may be off */ } titles(); if (now >= 0) write(knots[now]); boxes(); counted = 0; count(); };
 const cover = $('#cover'), glide = top => scroller().scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' });
 const toList = () => { bound = true; glide($('#pick').offsetTop); $('#pickTitle').focus({ preventScroll: true }); }, toStory = () => { bound = false; glide($('#story').offsetTop); $('#storyTitle').focus({ preventScroll: true }); };
 $('#toList').onclick = toList; $('#toStory').onclick = toStory; for (const s of [cover, window]) s.addEventListener('scroll', look, { passive: true }); document.fonts.ready.then(mark);
