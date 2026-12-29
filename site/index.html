@@ -29,6 +29,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body class="cover">
+<div id="sky"></div>
 <canvas id="world" aria-hidden="true"></canvas>
 <div id="tags" aria-hidden="true"><span class="end" data-w="tagEnd"></span><span class="main" data-w="tagMain"></span><span class="fold" data-w="tagFold"></span><span class="lead" data-w="tagLead"></span></div>
 
@@ -39,6 +40,8 @@
 </header>
 
 <main id="cover">
+  <div id="floor"></div>
+  <button type="button" id="motion" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 5.5v13l10.5-6.5z"/><path class="pause" d="M8.5 6v12M15.5 6v12"/></svg></button>
   <div id="hello">
     <h1>Learn to tie <br>fishing knots</h1>
     <p class="intro" data-w="intro"></p>
