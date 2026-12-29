@@ -1,0 +1,13 @@
+name: A new knot or language
+description: Suggest something to add
+body:
+  - type: input
+    attributes:
+      label: Which knot or language?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Who is it for, and where can we read about it?
+    validations:
+      required: true

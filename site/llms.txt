@@ -1,0 +1,113 @@
+# knot so fast
+
+> A free 3D guide that teaches beginners seven fishing knots, one step at a time, in English and Turkish. Every knot shows its level and how much of the line's strength it keeps.
+
+- Website: https://knotsofast.emircankartal.com/
+- Source code (MIT): https://github.com/EmircanKartal/knotsofast
+
+Add a knot's id to the address to open its lesson, for example https://knotsofast.emircankartal.com/#uni
+
+Strength numbers come from published pull tests, and the two groups (hook knots, and knots that join two lines) were tested differently. Results depend on the line and on how neatly the knot is tied.
+
+## Improved clinch (#clinch)
+
+A hook, for the first time. Also called the fisherman’s knot or salmon knot. Ties your line to a hook, a lure or a swivel. Most people learn this one first.
+
+- Level: Beginner
+- Strength kept: 75–96%. 96% on nylon when tied with great care, 75% on fluorocarbon. It slips on braid, so use another knot there.
+
+1. Thread the hook. Push the end of the line through the eye. Leave about a hand’s length to work with.
+2. Wrap it five times. Turn the end around the main line, moving away from the hook.
+3. Go through the small gap. Bring the end back down and push it through the gap right above the eye.
+4. Go through the big loop. You just made a new, bigger loop. Pass the end through that one too.
+5. Wet the knot. Dip it in water before you tighten it. A dry knot heats up as it closes, and heat weakens the line.
+6. Pull the main line. Pull slowly and steadily. The turns slide down and stack up against the eye.
+7. Trim the end. Cut the end, but leave a short stub.
+
+## Palomar (#palomar)
+
+A hook on braid. A simple overhand knot, tied with the line doubled. Ties your line to a hook or lure. Few steps, nothing to count, and it also holds on braid.
+
+- Level: Beginner
+- Strength kept: 82–89%. 89% on nylon and 82% on fluorocarbon. On thin braid it held 63%, about the same as the best braid knot in that test.
+
+1. Fold the line, thread the fold. Double about 15 cm of line and push the folded end through the eye.
+2. Start a simple knot. Bring the fold up and around the doubled line, as if you were tying a shoe.
+3. Pull the fold through. Bring it through the loop you just made. Keep it loose and let the hook hang.
+4. Pass the hook through the fold. Open the fold, take it under the whole hook and bring it up behind.
+5. Wet the knot. Dip it in water before you tighten it. A dry knot heats up as it closes, and heat weakens the line.
+6. Pull both lines. Hold the hook and pull the two lines together until the knot sits on the eye.
+7. Trim the end. Cut the short line close to the knot, but leave a small stub.
+
+## Uni (#uni)
+
+Anything with a ring. Also called the Grinner knot or Duncan loop. Ties your line to almost anything with a ring. Learn it once and you know half of the double uni too.
+
+- Level: Beginner
+- Strength kept: 81%. 81% on 40 lb nylon, level with the Palomar in the same test.
+
+1. Thread the hook. Push the end through the eye and lay it back along the main line.
+2. Make a loop. Turn the end back towards the hook, so that an open loop hangs beside the line.
+3. Wrap it five times. Go around both lines and through the loop each time. On braid, use about ten turns.
+4. Wet the knot. Dip it in water before you tighten it. A dry knot heats up as it closes, and heat weakens the line.
+5. Pull the end. Pull only the short end, until the turns close up into a neat coil.
+6. Slide it down. Now pull the main line. The knot slides along until it touches the eye.
+7. Trim the end. Cut the end, but leave a short stub.
+
+## Surgeon’s loop (#surgeon)
+
+A loop at the end. Also called the double loop or double overhand loop. Makes a strong loop at the end of your line, to clip on a leader or a rig. The quickest one here.
+
+- Level: Beginner
+- Strength kept: 85–95% (estimate). This is what knot guides say. There is no published pull test behind it that we could find, so treat it as a rough figure.
+
+1. Fold the line. Double the end of your line. The fold will become the finished loop.
+2. Make a circle. Bend the doubled line around until it crosses itself.
+3. Go through once. Pass the fold through the circle, like the start of a shoelace knot.
+4. Go through again. Pass it through the same circle a second time. This second pass is what makes it hold.
+5. Wet the knot. Dip it in water before you tighten it. A dry knot heats up as it closes, and heat weakens the line.
+6. Pull the loop open. Hold both lines at the top and pull the loop down, until the knot is small and firm.
+7. Trim the end. Cut the short line beside the knot, but leave a small stub.
+
+## Snell (#snell)
+
+A hook for bait. The knot on hooks that are sold already tied. Wraps the hook’s shank instead of only its eye, so the pull runs straight along the hook. Popular for bait.
+
+- Level: Medium
+- Strength kept: 45–93%. Tests disagree a lot: 93% in one and 45% in another. Test yours before you trust it with a big fish.
+
+1. Lay the line on the shank. Push the end through the eye and lay it along the straight part of the hook.
+2. Make a loop. Turn the end back up towards the eye, so that a loop hangs beside the hook.
+3. Wrap it six times. Go around the shank and the line together, through the loop each time, towards the bend.
+4. Wet the knot. Dip it in water before you tighten it. A dry knot heats up as it closes, and heat weakens the line.
+5. Pull both ends. Hold the turns in place. Pull the short end first and then the main line, until the coil grips the shank.
+6. Trim the end. Cut the end, but leave a short stub.
+
+## Double uni (#doubleuni)
+
+Two lines together. Also called uni to uni or the double Grinner knot. Joins two lines, for example your main line and a leader. It is two uni knots that lock together.
+
+- Level: Medium
+- Strength kept: 47–56%. Measured from braid to a leader on a lab machine, where most joins score low. A blood knot or FG tested stronger.
+
+1. Lay the two lines side by side. Let them overlap by about 15 cm, with the ends pointing in opposite directions.
+2. Make a loop on each side. Turn each end back, so that a loop sits beside the lines. You can do one side at a time.
+3. Wrap each end. Go around both lines and through the loop, four or five times. Use more turns on braid.
+4. Wet the knot. Dip it in water before you tighten it. A dry knot heats up as it closes, and heat weakens the line.
+5. Pull the lines apart. Close both coils with the short ends. Then pull the two main lines, and the knots slide together.
+6. Trim both ends. Cut both short ends, but leave small stubs.
+
+## FG (#fg)
+
+Thin braid to a thick leader. Also called the Sebile knot or GT knot. Joins thin braid to a thick leader. It is so slim that it slides through the rod’s rings. Learn it last.
+
+- Level: Expert
+- Strength kept: 73–76%. The best FG knots on the same lab machine as the double uni. Four people tied it there and got from 49% to 73%, so practice counts.
+
+1. Keep the braid tight. Hold the thin braid tight in both directions and lay the thick leader across it.
+2. Weave over and under. Pass the leader over the braid, then under it. Each pass lays the braid on the other side.
+3. Keep weaving. Make 12 to 15 pairs of passes and never let the braid go slack. The picture shows fewer.
+4. Lock it with two hitches. Take the short braid around both lines and through its own loop. Do it twice.
+5. Wet the knot. Dip it in water before you tighten it. A dry knot heats up as it closes, and heat weakens the line.
+6. Pull very hard. Pull the braid and the leader apart. The weave bites into the leader and its colour darkens.
+7. Trim both short ends. Cut the leader close to the weave, and then the short braid.

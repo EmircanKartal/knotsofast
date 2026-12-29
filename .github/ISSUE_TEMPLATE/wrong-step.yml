@@ -1,0 +1,17 @@
+name: Something is wrong
+description: A step, a number, a text or the site itself
+body:
+  - type: input
+    attributes:
+      label: Which knot and step, or which screen?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What is wrong, and what should it be?
+      description: For a number, please add a link to the source.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Your device and browser, if it is about the site

@@ -2,6 +2,6 @@
   // Cloudflare serves the site folder as it is. There is no server code and there are no secrets.
   "name": "knotsofast",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./site" },
+  "assets": { "directory": "./site", "not_found_handling": "404-page" },
   "routes": [{ "pattern": "knotsofast.emircankartal.com", "custom_domain": true }]
 }
